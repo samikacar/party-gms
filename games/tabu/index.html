@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Dijital Tabu — Modüler Parti Oyunu</title>
+<title>Dijital Tabu — 1000 Kartlık Modüler Parti Oyunu</title>
 <style>
   :root {
     --bg-1: #0b0f24;
@@ -25,8 +25,8 @@
     background: radial-gradient(circle at 20% 0%, #2e1065 0%, var(--bg-1) 48%, #070a18 100%);
     color: var(--text); padding: 16px; display: flex; justify-content: center;
   }
-  .shell { width: 100%; max-width: 560px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .shell { width: 100%; max-width: 580px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-badge {
     width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
@@ -39,11 +39,13 @@
   .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
   .chip {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    padding: 8px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    padding: 7px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: transform .1s ease, border-color .15s ease, background .15s ease;
   }
-  .chip.active { background: linear-gradient(135deg, rgba(124,58,237,0.45), rgba(236,72,153,0.45)); border-color: var(--cyan); }
+  .chip:active { transform: scale(0.96); }
+  .chip.active { background: linear-gradient(135deg, rgba(124,58,237,0.5), rgba(236,72,153,0.48)); border-color: var(--cyan); }
   .help-btn {
-    width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 999px; flex-shrink: 0;
     background: var(--surface-strong); border: 1px solid var(--border);
     color: var(--cyan); font-weight: 900; font-size: 1.05rem; cursor: pointer;
   }
@@ -52,35 +54,42 @@
     border: 1px solid var(--border); border-radius: 22px; padding: 18px;
     margin-bottom: 14px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
   }
-  .cats { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+  label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
   input, select {
     width: 100%; padding: 10px 12px; border-radius: 12px;
-    border: 1px solid var(--border); background: rgba(10, 14, 34, 0.75); color: var(--text); font-size: 0.95rem;
+    border: 1px solid var(--border); background: rgba(10, 14, 34, 0.75); color: var(--text); font-size: 0.94rem;
   }
   .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
   .team-card { background: rgba(10, 14, 34, 0.65); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; }
   .team-card.active { border-color: var(--cyan); box-shadow: 0 0 24px rgba(34, 211, 238, 0.22); }
-  .team-card .name { font-size: 0.82rem; color: var(--muted); }
+  .team-card .name { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .team-card .score { font-size: 1.9rem; font-weight: 900; margin-top: 2px; }
   .clock { text-align: center; min-width: 84px; }
   .clock .num { font-size: 2.3rem; font-weight: 900; color: var(--cyan); line-height: 1; }
+  .clock .num.low { color: var(--danger); }
   .clock .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
   .chaos-banner {
     margin-top: 10px; padding: 10px 14px; border-radius: 14px;
     background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(236,72,153,0.22));
-    border: 1px solid rgba(245,158,11,0.55); font-size: 0.88rem; font-weight: 700; color: #fde68a; text-align: center;
+    border: 1px solid rgba(245,158,11,0.55); font-size: 0.86rem; font-weight: 700; color: #fde68a; text-align: center;
   }
   .tabu-card { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; border-radius: 24px; overflow: hidden; margin: 14px 0; box-shadow: 0 22px 50px rgba(0,0,0,0.45); }
   .tabu-head { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; padding: 16px; text-align: center; }
-  .tabu-head small { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
-  .tabu-head h2 { font-size: 1.9rem; font-weight: 900; margin-top: 2px; }
+  .card-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 4px; }
+  .tabu-head small { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.9px; opacity: 0.95; font-weight: 700; }
+  .diff-badge { font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.6px; }
+  .diff-1 { background: rgba(16, 185, 129, 0.92); color: #052e16; }
+  .diff-2 { background: rgba(245, 158, 11, 0.95); color: #1e1b4b; }
+  .diff-3 { background: rgba(244, 63, 94, 0.95); color: #fff; }
+  .tabu-head h2 { font-size: clamp(1.45rem, 5.2vw, 1.95rem); font-weight: 900; margin-top: 2px; line-height: 1.15; word-break: break-word; }
   .tabu-list { padding: 14px 18px; display: grid; gap: 8px; }
-  .tabu-item { display: flex; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #1e293b; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1; }
+  .tabu-item { display: flex; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #1e293b; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1; text-align: center; }
   .tabu-item:last-child { border-bottom: none; padding-bottom: 0; }
   .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  button.act { border: none; border-radius: 16px; padding: 15px 10px; font-weight: 900; font-size: 0.98rem; cursor: pointer; color: #fff; }
+  button.act { border: none; border-radius: 16px; padding: 15px 10px; font-weight: 900; font-size: 0.96rem; cursor: pointer; color: #fff; transition: transform .1s ease, opacity .15s ease; }
+  button.act:active { transform: scale(0.97); }
   .btn-start { width: 100%; margin-top: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
   .btn-pass { background: var(--warn); color: #1e1b4b; }
   .btn-tabu { background: var(--danger); }
@@ -90,14 +99,20 @@
   .bonus-toast {
     position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 900; pointer-events: none;
     background: linear-gradient(135deg, #10b981, #22d3ee); color: #042f2e; font-weight: 900; padding: 11px 22px; border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35); white-space: nowrap;
   }
   .modal-backdrop {
-    position: fixed; inset: 0; z-index: 1000; background: rgba(5, 8, 22, 0.78); backdrop-filter: blur(6px);
+    position: fixed; inset: 0; z-index: 1000; background: rgba(5, 8, 22, 0.8); backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-card { width: 100%; max-width: 440px; background: #141936; border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
   .modal-card h3 { color: var(--cyan); margin-bottom: 10px; }
-  .modal-card li { margin: 0 0 8px 18px; color: #e2e8f0; line-height: 1.5; font-size: 0.92rem; }
+  .modal-card p { color: #e2e8f0; font-size: 0.92rem; line-height: 1.5; margin-bottom: 8px; }
+  .modal-card li { margin: 0 0 8px 18px; color: #e2e8f0; line-height: 1.5; font-size: 0.91rem; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .stat-box { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; }
+  .stat-box strong { display: block; font-size: 1.35rem; }
+  .stat-box small { color: var(--muted); font-size: 0.72rem; }
 </style>
 </head>
 <body>
@@ -108,7 +123,7 @@
       <div class="brand-badge">T</div>
       <div>
         <h1>Dijital Tabu</h1>
-        <small id="deckMeta">100 Kart · Temiz Deste</small>
+        <small id="deckMeta">1000 Kart · Özgün Deste</small>
       </div>
     </div>
     <div class="top-actions">
@@ -117,25 +132,42 @@
       <button type="button" class="help-btn" id="helpOpen" title="Nasıl Oynanır?">?</button>
     </div>
   </header>
+
   <section id="setupView" class="glass">
+    <label>Zorluk Seviyesi</label>
+    <div class="cats" id="diffChips"></div>
+
     <label>Kategori Filtresi</label>
     <div class="cats" id="catChips"></div>
+
     <div class="grid-2">
-      <div><label for="teamAInput">Takım A</label><input id="teamAInput" value="Mor Takım"></div>
-      <div><label for="teamBInput">Takım B</label><input id="teamBInput" value="Neon Takım"></div>
+      <div><label for="teamAInput">Takım A</label><input id="teamAInput" value="Mor Takım" maxlength="24"></div>
+      <div><label for="teamBInput">Takım B</label><input id="teamBInput" value="Neon Takım" maxlength="24"></div>
     </div>
     <div class="grid-2" style="margin-top:10px;">
       <div><label for="secInput">Tur Süresi (sn)</label><input id="secInput" type="number" value="60" min="15" max="180"></div>
       <div><label for="passInput">Pas Hakkı</label><input id="passInput" type="number" value="3" min="0" max="10"></div>
     </div>
-    <button type="button" class="act btn-start" id="startBtn">Oyunu Başlat</button>
+    <button type="button" class="act btn-start" id="startBtn">Oyunu Başlat (1000 kart)</button>
     <button type="button" class="act btn-ghost" id="customToggleBtn">Özel Kart Ekle (localStorage)</button>
     <div id="customBox" class="hidden" style="margin-top:12px;">
-      <label for="customWord">Hedef Kelime</label><input id="customWord" placeholder="Örn: Boğaziçi">
-      <label for="customBanned" style="margin-top:8px;">5 Yasaklı Kelime (virgülle ayır)</label><input id="customBanned" placeholder="köprü, istanbul, gemi, yalı, boğaz">
+      <div class="grid-2">
+        <div><label for="customWord">Hedef Kelime</label><input id="customWord" placeholder="Örn: Boğaziçi"></div>
+        <div>
+          <label for="customDiff">Zorluk</label>
+          <select id="customDiff">
+            <option value="1">Kolay</option>
+            <option value="2" selected>Orta</option>
+            <option value="3">Zor</option>
+          </select>
+        </div>
+      </div>
+      <label for="customBanned" style="margin-top:8px;">5 Yasaklı Kelime (virgülle ayır)</label>
+      <input id="customBanned" placeholder="köprü, istanbul, gemi, yalı, boğaz">
       <button type="button" class="act btn-ghost" id="saveCustomBtn">Kartı Desteye Kaydet</button>
     </div>
   </section>
+
   <section id="gameView" class="hidden">
     <div class="glass">
       <div class="scoreboard">
@@ -146,7 +178,13 @@
       <div id="chaosBanner" class="chaos-banner hidden"></div>
     </div>
     <article class="tabu-card">
-      <div class="tabu-head"><small id="cardCat">GENEL</small><h2 id="cardWord">KELİME</h2></div>
+      <div class="tabu-head">
+        <div class="card-meta">
+          <small id="cardCat">GENEL</small>
+          <span id="cardDiff" class="diff-badge diff-2">ORTA</span>
+        </div>
+        <h2 id="cardWord">KELİME</h2>
+      </div>
       <div class="tabu-list" id="cardBanned"></div>
     </article>
     <div class="actions">
@@ -155,199 +193,366 @@
       <button type="button" class="act btn-ok" id="okBtn">DOĞRU (+1)</button>
     </div>
     <button type="button" class="act btn-ghost" id="endRoundBtn">Turu Bitir / Sıra Değiştir</button>
+    <button type="button" class="act btn-ghost" id="backSetupBtn">Ayarlara Dön</button>
   </section>
 </div>
+
+<div id="betweenModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 id="betweenTitle">Tur Bitti!</h3>
+    <p id="betweenText">Bu tur tamamlandı.</p>
+    <div class="stat-row">
+      <div class="stat-box"><strong id="roundOk" style="color:var(--ok);">0</strong><small>Doğru</small></div>
+      <div class="stat-box"><strong id="roundTabu" style="color:var(--danger);">0</strong><small>Tabu</small></div>
+      <div class="stat-box"><strong id="roundPass" style="color:var(--warn);">0</strong><small>Pas</small></div>
+    </div>
+    <p id="nextTeamNote" style="color:#a5b4fc;font-weight:700;text-align:center;"></p>
+    <button type="button" class="act btn-start" id="nextRoundBtn">Sıradaki Turu Başlat</button>
+  </div>
+</div>
+
 <div id="helpModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h3>Nasıl Oynanır?</h3>
     <ul>
-      <li>Anlatıcı, karttaki kelimeyi alttaki 5 yasaklı kelimeyi kullanmadan anlatır.</li>
+      <li>Anlatıcı, karttaki kelimeyi (veya ünlü ismi) alttaki <strong>5 yasaklı kelimeyi</strong> kullanmadan anlatır.</li>
+      <li><strong>Zorluk Filtresi:</strong> 1000 kartlık desteyi <strong>Tümü</strong>, <strong>Kolay</strong>, <strong>Orta</strong>, <strong>Zor</strong> veya <strong>Orta+Zor</strong> olarak filtreleyebilirsin.</li>
       <li><strong>DOĞRU (+1)</strong>, <strong>TABU (-1)</strong> ve <strong>PAS</strong> ile turu yönetirsin.</li>
       <li><strong>2x Süre Bonusu:</strong> Aktif takım <strong>10, 20, 30...</strong> puan barajına ulaştığında kalan süre otomatik <strong>2 katına çıkar</strong>.</li>
-      <li><strong>Kaos Modu:</strong> Tur ortasında fısıldama, tek el veya ekstra kısıt görevleri tetiklenebilir.</li>
+      <li><strong>Kaos Modu:</strong> Tur ortasında fısıldama, tek el veya kısıtlama görevleri tetiklenir.</li>
     </ul>
     <button type="button" class="act btn-start" id="helpClose">Tamam</button>
   </div>
 </div>
+
 <script>
-const DECK = [
-  ["Genel", "KAHVE", ["Fincan", "Sıcak", "İçmek", "Türk", "Kafe"]],
-  ["Spor", "FUTBOL", ["Top", "Gol", "Kaleci", "Saha", "Maç"]],
-  ["Sinema", "SİNEMA", ["Film", "Mısır", "Koltuk", "Perde", "Yönetmen"]],
-  ["Coğrafya", "İSTANBUL", ["Boğaz", "Köprü", "Vapur", "Kız Kulesi", "Trafik"]],
-  ["Teknoloji", "TELEFON", ["Arama", "Ekran", "Şarj", "Uygulama", "Mesaj"]],
-  ["Müzik", "MÜZİK", ["Şarkı", "Melodi", "Dinlemek", "Nota", "Ritim"]],
-  ["Doğa", "DENİZ", ["Su", "Dalga", "Plaj", "Yüzmek", "Kum"]],
-  ["Kültür", "KİTAP", ["Sayfa", "Okumak", "Yazar", "Roman", "Kütüphane"]],
-  ["Yemek", "PİZZA", ["Hamur", "Peynir", "İtalya", "Dilim", "Fırın"]],
-  ["Seyahat", "UÇAK", ["Kanat", "Havalimanı", "Pilot", "Uçmak", "Bulut"]],
-  ["Teknoloji", "BİLGİSAYAR", ["Klavye", "Ekran", "Fare", "İnternet", "Yazılım"]],
-  ["Bilim", "ASTRONOT", ["Uzay", "Ay", "Roket", "Kask", "Yerçekimi"]],
-  ["Yaşam", "DOKTOR", ["Hastane", "Stetoskop", "İlaç", "Hasta", "Muayene"]],
-  ["Eğitim", "ÖĞRETMEN", ["Okul", "Tahta", "Ders", "Öğrenci", "Sınıf"]],
-  ["Yemek", "ÇİKOLATA", ["Tatlı", "Kakao", "Bitter", "Sütlü", "Şeker"]],
-  ["Doğa", "KEDİ", ["Miyav", "Tüy", "Pati", "Evcil", "Süt"]],
-  ["Doğa", "KÖPEK", ["Hav", "Tasma", "Kemik", "Sadık", "Kulübe"]],
-  ["Doğa", "GÜNEŞ", ["Sıcak", "Sarı", "Gökyüzü", "Işık", "Yaz"]],
-  ["Doğa", "KAR", ["Beyaz", "Kış", "Soğuk", "Kardan adam", "Eldiven"]],
-  ["Yaşam", "YÜZÜK", ["Parmak", "Evlilik", "Altın", "Tektaş", "Takı"]],
-  ["Genel", "SAAT", ["Zaman", "Kol", "Dakika", "Tik tak", "Akrep"]],
-  ["Ev", "AYNA", ["Yansıma", "Cam", "Bakmak", "Yüz", "Banyo"]],
-  ["Yaşam", "ŞEMSİYE", ["Yağmur", "Islanmak", "Açmak", "Hava", "Damla"]],
-  ["Seyahat", "PASAPORT", ["Yurtdışı", "Vize", "Seyahat", "Uçak", "Kimlik"]],
-  ["Müzik", "PİYANO", ["Tuş", "Müzik", "Siyah", "Beyaz", "Çalmak"]],
-  ["Müzik", "GİTAR", ["Tel", "Akustik", "Elektro", "Pena", "Akor"]],
-  ["Müzik", "KEMAN", ["Yay", "Klasik", "Tel", "Çene", "Orkestra"]],
-  ["Müzik", "DAVUL", ["Ritim", "Baget", "Vurmak", "Bateri", "Ramazan"]],
-  ["Müzik", "KONSER", ["Sahne", "Bilet", "Alkış", "Şarkıcı", "Kalabalık"]],
-  ["Yemek", "HAMBURGER", ["Köfte", "Ekmek", "Ketçap", "Patates", "Fast food"]],
-  ["Yemek", "DONDURMA", ["Külah", "Soğuk", "Yaz", "Maraş", "Süt"]],
-  ["Yemek", "LAHMACUN", ["Fırın", "Kıyma", "Limon", "Maydanoz", "Hamur"]],
-  ["Yemek", "BAKLAVA", ["Fıstık", "Şerbet", "Yufka", "Gaziantep", "Tatlı"]],
-  ["Yemek", "MENEMEN", ["Yumurta", "Domates", "Biber", "Soğan", "Kahvaltı"]],
-  ["Yemek", "ÇAY", ["İnce belli", "Dem", "Rize", "Sıcak", "Bardak"]],
-  ["Yemek", "MAKARNA", ["Sos", "Haşlamak", "İtalya", "Spagetti", "Peynir"]],
-  ["Yemek", "KÖFTE", ["Kıyma", "Mangal", "Piyaz", "Izgara", "Ekmek"]],
-  ["Yemek", "ÇORBA", ["Kaşık", "Sıcak", "Mercimek", "Kase", "Başlangıç"]],
-  ["Yemek", "BÖREK", ["Yufka", "Peynir", "Tepsi", "Fırın", "Su"]],
-  ["Spor", "BASKETBOL", ["Pota", "Smaç", "Üçlük", "Top", "Parke"]],
-  ["Spor", "VOLEYBOL", ["File", "Smaç", "Servis", "Blok", "Set"]],
-  ["Spor", "TENİS", ["Raket", "File", "Kort", "Sarı top", "Servis"]],
-  ["Spor", "YÜZME", ["Havuz", "Kulaç", "Gözlük", "Bone", "Serbest"]],
-  ["Spor", "BOKS", ["Eldiven", "Ring", "Raund", "Nakavt", "Yumruk"]],
-  ["Spor", "SATRANÇ", ["Şah", "Mat", "Vezir", "Piyon", "Tahta"]],
-  ["Spor", "MARATON", ["Koşu", "42 km", "Atlet", "Bitiş", "Dayanıklılık"]],
-  ["Spor", "KAYAK", ["Kar", "Dağ", "Teleferik", "Baton", "Kış"]],
-  ["Spor", "KAMP", ["Çadır", "Uyku tulumu", "Ateş", "Doğa", "Mat"]],
-  ["Spor", "BİSİKLET", ["Pedal", "Tekerlek", "Kask", "Zincir", "Sürmek"]],
-  ["Teknoloji", "KULAKLIK", ["Ses", "Bluetooth", "Müzik", "Kablo", "Takmak"]],
-  ["Teknoloji", "KAMERA", ["Fotoğraf", "Lens", "Flaş", "Çekmek", "Video"]],
-  ["Teknoloji", "DRONE", ["Kumanda", "Uçmak", "Pervane", "Hava", "Çekim"]],
-  ["Teknoloji", "ŞARJ ALETİ", ["Priz", "Kablo", "Batarya", "Pil", "Adaptör"]],
-  ["Teknoloji", "TABLET", ["Dokunmatik", "Ekran", "Kalem", "iPad", "Uygulama"]],
-  ["Teknoloji", "YAZICI", ["Kağıt", "Mürekkepli", "Toner", "Çıktı", "Taramak"]],
-  ["Teknoloji", "KLAVYE", ["Tuş", "Yazmak", "Harf", "Bilgisayar", "Enter"]],
-  ["Teknoloji", "FARELİK", ["Masa", "Mouse", "Kaydırmak", "Altlık", "Bilgisayar"]],
-  ["Teknoloji", "MODEM", ["Wi-Fi", "İnternet", "Anten", "Işık", "Bağlantı"]],
-  ["Teknoloji", "ROBOT", ["Yapay zeka", "Metal", "Kod", "Otomatik", "Makine"]],
-  ["Bilim", "TELESKOP", ["Yıldız", "Gezegen", "Uzay", "Mercek", "Bakmak"]],
-  ["Bilim", "MİKROSKOP", ["Bakteri", "Hücre", "Büyütmek", "Laboratuvar", "Lam"]],
-  ["Bilim", "VOLKAN", ["Lav", "Patlama", "Dağ", "Magma", "Kül"]],
-  ["Bilim", "DEPREM", ["Sarsıntı", "Fay", "Richter", "Çök-kapan", "Bina"]],
-  ["Bilim", "MIKNATIS", ["Çekmek", "Demir", "Kutup", "İtmek", "Metal"]],
-  ["Bilim", "ELEKTRİK", ["Priz", "Kablo", "Akım", "Fatura", "Kesinti"]],
-  ["Bilim", "PUSULA", ["Kuzey", "Yön", "İğne", "Harita", "Doğu"]],
-  ["Bilim", "GÖKKUŞAĞI", ["Yağmur", "Güneş", "Renk", "Gökyüzü", "Yedi"]],
-  ["Bilim", "FOSİL", ["Dinozor", "Taş", "Kazı", "Eski", "Müze"]],
-  ["Bilim", "GRAVİTY", ["Yerçekimi", "Newton", "Elma", "Düşmek", "Uzay"]],
-  ["Coğrafya", "ANKARA", ["Başkent", "Anıtkabir", "Meclis", "Kızılay", "Ayaz"]],
-  ["Coğrafya", "İZMİR", ["Saat Kulesi", "Kordon", "Ege", "Boyoz", "Vapur"]],
-  ["Coğrafya", "ANTALYA", ["Tatil", "Plaj", "Otel", "Sıcak", "Düden"]],
-  ["Coğrafya", "KAPADOKYA", ["Balon", "Peri bacası", "Nevşehir", "Mağara", "Turist"]],
-  ["Coğrafya", "PARİS", ["Eyfel", "Fransa", "Louvre", "Kruvasan", "Sen Nehri"]],
-  ["Coğrafya", "ROMA", ["Kolezyum", "İtalya", "Pizza", "Aşk Çeşmesi", "Vatikan"]],
-  ["Coğrafya", "MISIR", ["Piramit", "Nil", "Firavun", "Çöl", "Sfenks"]],
-  ["Coğrafya", "JAPONYA", ["Tokyo", "Suşi", "Samuray", "Sakura", "Anime"]],
-  ["Coğrafya", "AMAZON", ["Orman", "Nehir", "Brezilya", "Yağmur", "Doğa"]],
-  ["Coğrafya", "ÇÖL", ["Kum", "Deve", "Sıcak", "Vaha", "Kaktüs"]],
-  ["Ev", "BUZDOLABI", ["Soğuk", "Mutfak", "Buz", "Yiyecek", "Kapak"]],
-  ["Ev", "FIRIN", ["Pişirmek", "Sıcak", "Kek", "Tepsi", "Mutfak"]],
-  ["Ev", "ÜTÜ", ["Kırışık", "Buhar", "Gömlek", "Sıcak", "Masa"]],
-  ["Ev", "HALI", ["Zemin", "Desen", "Süpürge", "Dokuma", "Oda"]],
-  ["Ev", "YASTIK", ["Uyku", "Yatak", "Kılıf", "Baş", "Yumuşak"]],
-  ["Ev", "PERDE", ["Pencere", "Güneşlik", "Tül", "Kapatmak", "Oda"]],
-  ["Ev", "ANAHTAR", ["Kapı", "Kilit", "Çilingir", "Açmak", "Demir"]],
-  ["Ev", "MERDİVEN", ["Basamak", "Kat", "Çıkmak", "İnmek", "Asansör"]],
-  ["Ev", "ASANSÖR", ["Kat", "Düğme", "Bina", "Çıkmak", "Halat"]],
-  ["Ev", "SÜPÜRGE", ["Toz", "Elektrikli", "Temizlik", "Halı", "Hortum"]],
-  ["Yaşam", "GÖZLÜK", ["Görmek", "Çerçeve", "Cam", "Miyop", "Güneş"]],
-  ["Yaşam", "CÜZDAN", ["Para", "Kart", "Cep", "Kimlik", "Deri"]],
-  ["Yaşam", "BAVUL", ["Tatil", "Eşya", "Tekerlek", "Kıyafet", "Seyahat"]],
-  ["Yaşam", "TAKVİM", ["Gün", "Ay", "Yıl", "Tarih", "Duvar"]],
-  ["Yaşam", "MUM", ["Ateş", "Doğum günü", "Işık", "Erimek", "Fitil"]],
-  ["Yaşam", "PARFÜM", ["Koku", "Şişe", "Sıkmak", "Çiçek", "Esans"]],
-  ["Yaşam", "ŞOFBEN", ["Sıcak su", "Banyo", "Duş", "Doğalgaz", "Elektrik"]],
-  ["Yaşam", "ASMA KİLİT", ["Demir", "Anahtar", "Güvenlik", "Kapı", "Zincir"]],
-  ["Sinema", "DİZİ", ["Bölüm", "Sezon", "Oyuncu", "Netflix", "İzlemek"]],
-  ["Sinema", "TİYATRO", ["Sahne", "Perde", "Alkış", "Oyuncu", "Bilet"]]
-].map(([cat, word, banned]) => ({ cat, word, banned }));
+// Format: [kategori, zorluk(1=Kolay,2=Orta,3=Zor), kelime, [5 yasaklı kelime]]
+const DECK = [["Ünlüler (TR)",2,"KEMAL SUNAL",["Şaban","Hababam","Komedi","İnek","Yeşilçam"]],["Ünlüler (TR)",2,"ŞENER ŞEN",["Badi Ekrem","Muhsin Bey","Eşkıya","Yeşilçam","Züğürt Ağa"]],["Ünlüler (TR)",2,"BARIŞ MANÇO",["Uzun saç","Bıyık","7'den 77'ye","Adam Olacak","Dönence"]],["Ünlüler (TR)",2,"TARKAN",["Megastar","Şımarık","Pop","Öpücük","Kuzu Kuzu"]],["Ünlüler (TR)",2,"SEZEN AKSU",["Minik Serçe","Pop","Besteci","Gülümse","Şarkıcı"]],["Ünlüler (TR)",2,"ZEKİ MÜREN",["Sanat Güneşi","Kostüm","Paşa","Türk Sanat","Bursa"]],["Ünlüler (TR)",2,"MÜSLÜM GÜRSES",["Baba","Arabesk","Jilet","Affet","Şarkıcı"]],["Ünlüler (TR)",2,"NEŞET ERTAŞ",["Bozlak","Bağlama","Kırşehir","Abdal","Türkü"]],["Ünlüler (TR)",2,"AŞIK VEYSEL",["Sivas","Görme engelli","Saz","Kara Toprak","Ozan"]],["Ünlüler (TR)",2,"CEM YILMAZ",["Stand-up","Gora","Komedyen","Arog","CM101"]],["Ünlüler (TR)",2,"HALUK BİLGİNER",["Emmy","Şahsiyet","Tiyatro","Oyuncu","Agah"]],["Ünlüler (TR)",2,"TÜRKAN ŞORAY",["Sultan","Yeşilçam","Kanunları","Selvi Boylum","Kirpik"]],["Ünlüler (TR)",2,"CÜNEYT ARKIN",["Malkoçoğlu","Battal Gazi","Kılıç","Yeşilçam","Doktor"]],["Ünlüler (TR)",2,"TARIK AKAN",["Damat Ferit","Hababam","Yakışıklı","Yeşilçam","Yol"]],["Ünlüler (TR)",2,"ADİLE NAŞİT",["Hafize Ana","Zil","Masalcı","Kuzucuklar","Gülüş"]],["Ünlüler (TR)",2,"MÜNİR ÖZKUL",["Mahmut Hoca","Yaşar Usta","Hababam","Yeşilçam","Müdür"]],["Ünlüler (TR)",2,"SADRİ ALIŞIK",["Turist Ömer","Ofsayt Osman","Selam","Yeşilçam","Fakir"]],["Ünlüler (TR)",2,"KADİR İNANIR",["Selvi Boylum","Tatar Ramazan","Deli","Yeşilçam","Al Yazmalım"]],["Ünlüler (TR)",2,"FİLİZ AKIN",["Yeşilçam","Sarışın","Kolejli","Oyuncu","Dört Yapraklı"]],["Ünlüler (TR)",2,"HÜLYA KOÇYİĞİT",["Yeşilçam","Susuz Yaz","Oyuncu","Gelin","Dört Yapraklı"]],["Ünlüler (TR)",2,"ORHAN PAMUK",["Nobel","Kar","Masumiyet","Yazar","Roman"]],["Ünlüler (TR)",2,"AZİZ SANCAR",["Nobel","DNA","Kimya","Mardin","Bilim"]],["Ünlüler (TR)",2,"YAŞAR KEMAL",["İnce Memed","Çukurova","Roman","Adana","Edebiyat"]],["Ünlüler (TR)",2,"NAZIM HİKMET",["Şair","Mavi Gözlü","Memleket","Hapis","Şiir"]],["Ünlüler (TR)",2,"SABAHATTİN ALİ",["Kürk Mantolu","Madonna","Kuyucaklı","Roman","Yazar"]],["Ünlüler (TR)",3,"OĞUZ ATAY",["Tutunamayanlar","Tehlikeli Oyunlar","Mühendis","Roman","Yazar"]],["Ünlüler (TR)",3,"PEYAMİ SAFA",["Dokuzuncu Hariciye","Fatih-Harbiye","Koğuşu","Roman","Yazar"]],["Ünlüler (TR)",3,"MEHMET AKİF ERSOY",["İstiklal Marşı","Safahat","Şair","Veteriner","Baytar"]],["Ünlüler (TR)",2,"YUNUS EMRE",["Tasavvuf","Şair","Sevelim","Halk","Şiir"]],["Ünlüler (TR)",2,"MEVLANA",["Konya","Mesnevi","Sema","Semazen","Gel"]],["Ünlüler (TR)",3,"NURİ BİLGE CEYLAN",["Altın Palmiye","Kış Uykusu","Yönetmen","Cannes","Uzak"]],["Ünlüler (TR)",3,"FATİH AKIN",["Duvara Karşı","Almanya","Yönetmen","Sinema","Ödül"]],["Ünlüler (TR)",3,"YILMAZ GÜNEY",["Yol","Altın Palmiye","Çirkin Kral","Sinema","Yönetmen"]],["Ünlüler (TR)",3,"ERMAN TOROĞLU",["Hakem","Yorumcu","Futbol","Televizyon","Sarı kart"]],["Ünlüler (TR)",2,"FATİH TERİM",["İmparator","Galatasaray","Teknik direktör","UEFA","Milli Takım"]],["Ünlüler (TR)",2,"NAİM SÜLEYMANOĞLU",["Halter","Cep Herkülü","Olimpiyat","Altın","Rekor"]],["Ünlüler (TR)",2,"HALİL MUTLU",["Halter","Olimpiyat","Altın","Madalya","Naim"]],["Ünlüler (TR)",3,"İLBER ORTAYLI",["Tarihçi","Cahil","Profesör","Osmanlı","Topkapı"]],["Ünlüler (TR)",3,"CELAL ŞENGÖR",["Jeolog","Deprem","Profesör","Yerbilimci","Televizyon"]],["Ünlüler (TR)",3,"HALİL İNALCIK",["Tarihçi","Osmanlı","Profesör","Şeyhül","Müverrih"]],["Ünlüler (TR)",3,"MİMAR SİNAN",["Süleymaniye","Selimiye","Cami","Osmanlı","Usta"]],["Ünlüler (TR)",3,"PİRİ REİS",["Harita","Denizci","Amiral","Kitab-ı Bahriye","Osmanlı"]],["Ünlüler (TR)",3,"EVLİYA ÇELEBİ",["Seyahatname","Gezgin","Osmanlı","Rüya","Yazmak"]],["Ünlüler (TR)",3,"İBN-İ SİNA",["Tıp","El-Kanun","Hekim","Filozof","Avicenna"]],["Ünlüler (TR)",3,"FARABİ",["Filozof","İkinci Öğretmen","Müzik","Mantık","İslam"]],["Ünlüler (TR)",3,"CAHİT ARF",["Matematik","10 Lira","Sabiti","Banknot","Profesör"]],["Ünlüler (TR)",3,"HEZARFEN AHMET ÇELEBİ",["Galata","Kanat","Uçmak","Üsküdar","Kule"]],["Ünlüler (TR)",2,"ATATÜRK",["Cumhuriyet","Anıtkabir","Kurucu","Selanik","Nutuk"]],["Ünlüler (TR)",2,"FATİH SULTAN MEHMET",["İstanbul","1453","Fetih","Padişah","Gemi"]],["Ünlüler (TR)",2,"KANUNİ SULTAN SÜLEYMAN",["Muhteşem","Osmanlı","Padişah","Hürrem","Yüzyıl"]],["Ünlüler (TR)",2,"BARIŞ AKARSU",["Amasra","Islak Islak","Rock","Şarkıcı","Akademi"]],["Ünlüler (TR)",2,"CEM KARACA",["Anadolu Rock","Tamirci Çırağı","Islak","Şapka","Bıyık"]],["Ünlüler (TR)",2,"ERKİN KORAY",["Baba","Fesuphanallah","Elektro","Rock","Anadolu"]],["Ünlüler (TR)",2,"TEOMAN",["Rock","Paramparça","Papatya","İstanbul'da Sonbahar","Şarkıcı"]],["Ünlüler (TR)",2,"ŞEBNEM FERAH",["Rock","Sil Baştan","Kadın","Vokal","Şarkıcı"]],["Ünlüler (TR)",2,"SERTAB ERENER",["Eurovision","Everyway","Birinci","2003","Şarkıcı"]],["Ünlüler (TR)",2,"MABEL MATİZ",["Pop","Antidepresan","Öyle Kolaysa","Şarkıcı","Söz yazarı"]],["Ünlüler (TR)",2,"AJDA PEKKAN",["Süperstar","Pop","Yakar Geçerim","Şarkıcı","Genç"]],["Ünlüler (TR)",2,"İBRAHİM TATLISES",["İmparator","Urfa","Arabesk","Çiğ köfte","Mavi Mavi"]],["Ünlüler (TR)",2,"ORHAN GENCEBAY",["Batsın Bu Dünya","Bağlama","Arabesk","Baba","Kral"]],["Ünlüler (TR)",2,"FERDİ TAYFUR",["Arabesk","Adana","Bana Sor","Şarkıcı","Bıyık"]],["Ünlüler (TR)",2,"AHMET KAYA",["Bağlama","Özgün","Şafak Türküsü","Bıyık","Şarkıcı"]],["Ünlüler (TR)",3,"ZÜLFÜ LİVANELİ",["Yiğidim Aslanım","Yazar","Besteci","Serenad","Saz"]],["Ünlüler (TR)",3,"FAZIL SAY",["Piyano","Besteci","Klasik","Konser","Nazım"]],["Ünlüler (TR)",2,"GÜLŞEN BUBİKOĞLU",["Yeşilçam","Tarık Akan","Oyuncu","Gülümseme","Gırgıriye"]],["Ünlüler (TR)",2,"TOLGA ÇEVİK",["Arkadaşım","Yönetmen","Komedi","Tiyatro","Doğaçlama"]],["Ünlüler (TR)",2,"ATA DEMİRER",["Bursa Bülbülü","Eyvah Eyvah","Tek Kişilik","Komedyen","Şive"]],["Ünlüler (TR)",2,"ŞAHAN GÖKBAKAR",["Recep İvedik","Komedi","Film","Bıyık","Oyuncu"]],["Ünlüler (TR)",2,"YILMAZ ERDOĞAN",["Vizontele","BKM","Bir Demet","Şiir","Yönetmen"]],["Ünlüler (TR)",2,"DEMET AKBAĞ",["Lütfiye","Bir Demet","Tiyatro","Komedi","Oyuncu"]],["Ünlüler (TR)",2,"KIVANÇ TATLITUĞ",["Behlül","Aşk-ı Memnu","Manken","Dizi","Sarışın"]],["Ünlüler (TR)",2,"KENAN İMİRZALIOĞLU",["Ezel","Deli Yürek","Milyoner","Dizi","Oyuncu"]],["Ünlüler (TR)",2,"BEREN SAAT",["Bihter","Aşk-ı Memnu","Fatmagül","Dizi","Oyuncu"]],["Ünlüler (TR)",2,"ARAS BULUT İYNEMLİ",["Yamaç","Çukur","Yedinci Koğuş","Dizi","Oyuncu"]],["Ünlüler (TR)",2,"BEYAZIT ÖZTÜRK",["Beyaz Show","Talk show","Cuma","Sunucu","Radyo"]],["Ünlüler (TR)",2,"ACUN ILICALI",["Survivor","TV8","Dominik","MasterChef","Yapımcı"]],["Ünlüler (TR)",2,"MÜGE ANLI",["Kayıp","Cinayet","Sabah","Tatlı Sert","Sunucu"]],["Ünlüler (TR)",2,"ARDA GÜLER",["Real Madrid","Futbol","Sol ayak","Fenerbahçe","Genç"]],["Ünlüler (TR)",2,"HAKAN ŞÜKÜR",["Boğa","Gol","Galatasaray","Forvet","2002"]],["Ünlüler (TR)",2,"HİDAYET TÜRKOĞLU",["NBA","Basketbol","Orlando","Başkan","Uzun"]],["Ünlüler (TR)",2,"METE GAZOZ",["Okçuluk","Olimpiyat","Altın","Gözlük","Tokyo"]],["Ünlüler (TR)",2,"BUSE NAZ ÇAKIROĞLU",["Boks","Olimpiyat","Madalya","Kadın","Ring"]],["Ünlüler (TR)",2,"EDA ERDEM",["Voleybol","Kaptan","Fenerbahçe","Filenin Sultanları","Heykel"]],["Ünlüler (TR)",2,"MELİSA VARGAS",["Voleybol","Küba","Smaç","Milli Takım","Sarı saç"]],["Ünlüler (TR)",2,"ZEHRA GÜNEŞ",["Voleybol","Orta oyuncu","VakıfBank","Blok","Uzun"]],["Ünlüler (TR)",3,"OSMAN HAMDİ BEY",["Kaplumbağa Terbiyecisi","Ressam","Müze","Arkeolog","Tablo"]],["Ünlüler (TR)",3,"ABİDİN DİNO",["Ressam","Mutluluğun Resmi","Paris","Çizer","Nazım"]],["Ünlüler (TR)",3,"FAHRELNİSSA ZEİD",["Ressam","Soyut","Prenses","Tablo","Şakir Paşa"]],["Ünlüler (TR)",3,"MİTHAT PAŞA",["Anayasa","Kanun-i Esasi","Osmanlı","Ziraat","Devlet"]],["Ünlüler (TR)",3,"HALİDE EDİP ADIVAR",["Ateşten Gömlek","Sultanahmet","Roman","Sinekli Bakkal","Kurtuluş"]],["Ünlüler (Dünya)",2,"ALBERT EINSTEIN",["Görelilik","E=mc²","Fizik","Saç","Nobel"]],["Ünlüler (Dünya)",2,"NIKOLA TESLA",["Alternatif akım","Elektrik","Edison","Sırp","Mucit"]],["Ünlüler (Dünya)",2,"THOMAS EDISON",["Ampul","Mucit","Doğru akım","Tesla","Fonograf"]],["Ünlüler (Dünya)",2,"ISAAC NEWTON",["Elma","Yerçekimi","Hareket yasaları","Fizik","Prizma"]],["Ünlüler (Dünya)",3,"MARIE CURIE",["Radyoaktivite","Radyum","Nobel","Kadın","Polonya"]],["Ünlüler (Dünya)",3,"STEPHEN HAWKING",["Kara delik","Tekerlekli sandalye","Zamanın Kısa Tarihi","ALS","Fizik"]],["Ünlüler (Dünya)",3,"GALİLEO GALİLEİ",["Teleskop","Dünya dönüyor","Astronomi","Engizisyon","İtalya"]],["Ünlüler (Dünya)",3,"CHARLES DARWIN",["Evrim","Doğal seçilim","Galapagos","Türlerin Kökeni","Maymun"]],["Ünlüler (Dünya)",3,"ALAN TURING",["Bilgisayar","Enigma","Yapay zeka","Test","Şifre"]],["Ünlüler (Dünya)",3,"ADA LOVELACE",["İlk programcı","Algoritma","Kadın","Babbage","Kod"]],["Ünlüler (Dünya)",2,"LEONARDO DA VINCI",["Mona Lisa","Rönesans","Mucit","Son Akşam","İtalya"]],["Ünlüler (Dünya)",2,"MICHELANGELO",["Davut heykeli","Sistina Şapeli","Rönesans","Tavan","Heykel"]],["Ünlüler (Dünya)",2,"VINCENT VAN GOGH",["Yıldızlı Gece","Kulak","Ayçiçeği","Hollanda","Ressam"]],["Ünlüler (Dünya)",3,"PABLO PICASSO",["Kübizm","Guernica","İspanya","Ressam","Soyut"]],["Ünlüler (Dünya)",3,"SALVADOR DALI",["Bıyık","Eriyen saat","Sürrealizm","İspanya","Ressam"]],["Ünlüler (Dünya)",3,"FRIDA KAHLO",["Kaş","Meksika","Otoportre","Çiçek","Ressam"]],["Ünlüler (Dünya)",3,"CLAUDE MONET",["Empresyonizm","Nilüfer","Fransa","Ressam","Işık"]],["Ünlüler (Dünya)",3,"REMBRANDT",["Hollanda","Işık gölge","Gece Devriyesi","Barok","Ressam"]],["Ünlüler (Dünya)",2,"MOZART",["Avusturya","Besteci","Klasik","Harika çocuk","Salzburg"]],["Ünlüler (Dünya)",2,"BEETHOVEN",["Sağır","9. Senfoni","Ay Işığı","Besteci","Almanya"]],["Ünlüler (Dünya)",3,"CHOPIN",["Piyano","Polonya","Noktürn","Romantik","Besteci"]],["Ünlüler (Dünya)",3,"VIVALDI",["Dört Mevsim","Keman","Venedik","Barok","Besteci"]],["Ünlüler (Dünya)",3,"JOHANN SEBASTIAN BACH",["Barok","Org","Füg","Almanya","Besteci"]],["Ünlüler (Dünya)",2,"WILLIAM SHAKESPEARE",["Romeo","Hamlet","Oyun yazarı","İngiltere","Macbeth"]],["Ünlüler (Dünya)",3,"FYODOR DOSTOYEVSKİ",["Suç ve Ceza","Rus","Karamazov","Raskolnikov","Roman"]],["Ünlüler (Dünya)",2,"LEV TOLSTOY",["Savaş ve Barış","Anna Karenina","Rus","Sakal","Roman"]],["Ünlüler (Dünya)",3,"FRANZ KAFKA",["Dönüşüm","Böcek","Prag","Dava","Gregor"]],["Ünlüler (Dünya)",2,"GEORGE ORWELL",["1984","Hayvan Çiftliği","Büyük Birader","Distopya","İngiliz"]],["Ünlüler (Dünya)",3,"ERNEST HEMINGWAY",["Yaşlı Adam ve Deniz","Nobel","Küba","Yazar","Savaş"]],["Ünlüler (Dünya)",3,"EDGAR ALLAN POE",["Kuzgun","Korku","Gotik","Kara Kedi","Şair"]],["Ünlüler (Dünya)",2,"J. K. ROWLING",["Harry Potter","Hogwarts","Büyücü","İngiliz","Yazar"]],["Ünlüler (Dünya)",2,"J. R. R. TOLKIEN",["Yüzüklerin Efendisi","Hobbit","Orta Dünya","Gandalf","Yazar"]],["Ünlüler (Dünya)",2,"AGATHA CHRISTIE",["Polisiye","Poirot","Doğu Ekspresi","Cinayet","Yazar"]],["Ünlüler (Dünya)",3,"SOKRATES",["Baldıran zehri","Hiçbir şey bilmiyorum","Atina","Filozof","Platon"]],["Ünlüler (Dünya)",3,"PLATON",["Mağara alegorisi","Devlet","İdealar","Akademi","Filozof"]],["Ünlüler (Dünya)",3,"ARİSTOTELES",["Büyük İskender","Mantık","Etik","Yunan","Filozof"]],["Ünlüler (Dünya)",3,"FRIEDRICH NIETZSCHE",["Bıyık","Zerdüşt","Üstinsan","Alman","Filozof"]],["Ünlüler (Dünya)",3,"SIGMUND FREUD",["Psikanaliz","Bilinçaltı","Rüya","Avusturya","Terapist"]],["Ünlüler (Dünya)",3,"CARL JUNG",["Arketip","Kolektif bilinç","Freud","İsviçre","Psikoloji"]],["Ünlüler (Dünya)",3,"IMMANUEL KANT",["Saf Aklın Eleştirisi","Alman","Ödev ahlakı","Filozof","Aydınlanma"]],["Ünlüler (Dünya)",2,"NAPOLYON BONAPART",["Fransa","Waterloo","Kısa boy","İmparator","Savaş"]],["Ünlüler (Dünya)",2,"JÜL SEZAR",["Roma","Brütüs","Sen de mi","Bıçak","İmparator"]],["Ünlüler (Dünya)",2,"KLEOPATRA",["Mısır","Kraliçe","Yılan","Sezar","Ptolemaios"]],["Ünlüler (Dünya)",2,"BÜYÜK İSKENDER",["Makedonya","Fatih","Gordion","Pers","Ordu"]],["Ünlüler (Dünya)",2,"CENGİZ HAN",["Moğol","İmparator","At","Asya","Fetih"]],["Ünlüler (Dünya)",2,"ABRAHAM LINCOLN",["ABD","Başkan","Kölelik","Şapka","Suikast"]],["Ünlüler (Dünya)",2,"NELSON MANDELA",["Güney Afrika","Apartheid","Hapis","Barış","Başkan"]],["Ünlüler (Dünya)",2,"MAHATMA GANDHI",["Hindistan","Şiddetsiz","Oruç","Gözlük","Bağımsızlık"]],["Ünlüler (Dünya)",3,"MARTIN LUTHER KING",["Bir Hayalim Var","Sivil haklar","ABD","Suikast","Konuşma"]],["Ünlüler (Dünya)",3,"WINSTON CHURCHILL",["İngiltere","Başbakan","Puro","2. Dünya Savaşı","Zafer"]],["Ünlüler (Dünya)",2,"KRALİÇE II. ELIZABETH",["İngiltere","Taç","Buckingham","Monarşi","Uzun"]],["Ünlüler (Dünya)",2,"MICHAEL JACKSON",["Pop Kralı","Moonwalk","Eldiven","Thriller","Dans"]],["Ünlüler (Dünya)",2,"FREDDIE MERCURY",["Queen","Bohemian Rhapsody","Bıyık","Live Aid","Vokal"]],["Ünlüler (Dünya)",2,"ELVIS PRESLEY",["Rock and Roll","Kral","Memphis","Perçem","Gitar"]],["Ünlüler (Dünya)",2,"BOB MARLEY",["Reggae","Jamaika","Rasta","No Woman","Müzik"]],["Ünlüler (Dünya)",2,"JOHN LENNON",["Beatles","Imagine","Yuvarlak gözlük","Liverpool","Yoko"]],["Ünlüler (Dünya)",2,"MADONNA",["Pop","Kraliçe","Like a Virgin","Şarkıcı","Sahne"]],["Ünlüler (Dünya)",2,"BEYONCÉ",["Single Ladies","Pop","R&B","Jay-Z","Grammy"]],["Ünlüler (Dünya)",2,"TAYLOR SWIFT",["Eras Tour","Pop","Country","Albüm","Şarkıcı"]],["Ünlüler (Dünya)",2,"EMINEM",["Rap","Detroit","Slim Shady","8 Mile","Hızlı"]],["Ünlüler (Dünya)",2,"CHARLIE CHAPLIN",["Sessiz film","Bıyık","Baston","Şarlo","Şapka"]],["Ünlüler (Dünya)",3,"ALFRED HITCHCOCK",["Gerilim","Sapık","Kuşlar","Yönetmen","Siluet"]],["Ünlüler (Dünya)",3,"STANLEY KUBRICK",["Shining","Otomatik Portakal","2001","Yönetmen","Simetri"]],["Ünlüler (Dünya)",2,"QUENTIN TARANTINO",["Pulp Fiction","Kill Bill","Kan","Yönetmen","Diyalog"]],["Ünlüler (Dünya)",2,"CHRISTOPHER NOLAN",["Inception","Interstellar","Oppenheimer","Zaman","Yönetmen"]],["Ünlüler (Dünya)",2,"STEVEN SPIELBERG",["Jurassic Park","E.T.","Jaws","Schindler","Yönetmen"]],["Ünlüler (Dünya)",2,"LEONARDO DICAPRIO",["Titanic","Oscar","Ayı","Inception","Oyuncu"]],["Ünlüler (Dünya)",2,"AL PACINO",["Baba","Scarface","Kadın Kokusu","Mafya","Oyuncu"]],["Ünlüler (Dünya)",2,"ROBERT DE NIRO",["Taksi Şoförü","Sıkı Dostlar","Kızgın Boğa","Mafya","Oyuncu"]],["Ünlüler (Dünya)",2,"MORGAN FREEMAN",["Esaretin Bedeli","Ses","Tanrı","Çil","Oyuncu"]],["Ünlüler (Dünya)",2,"TOM HANKS",["Forrest Gump","Yeni Hayat","Er Ryan","Wilson","Oyuncu"]],["Ünlüler (Dünya)",2,"BRAD PITT",["Dövüş Kulübü","Truva","Benjamin","Oyuncu","Yedi"]],["Ünlüler (Dünya)",2,"MERYL STREEP",["Şeytan Marka","Oscar","Mamma Mia","Kadın","Oyuncu"]],["Ünlüler (Dünya)",2,"MARILYN MONROE",["Sarışın","Elbise","Metro havalandırma","İkon","Hollywood"]],["Ünlüler (Dünya)",2,"KEANU REEVES",["Matrix","John Wick","Neo","Köpek","Oyuncu"]],["Ünlüler (Dünya)",2,"JOHNNY DEPP",["Karayip Korsanları","Jack Sparrow","Makas Eller","Şapka","Oyuncu"]],["Ünlüler (Dünya)",2,"LIONEL MESSI",["Arjantin","Barcelona","Ballon d'Or","Dünya Kupası","Sol ayak"]],["Ünlüler (Dünya)",2,"CRISTIANO RONALDO",["Portekiz","Siu","Real Madrid","7 numara","Gol"]],["Ünlüler (Dünya)",2,"PELÉ",["Brezilya","Futbol","Kral","3 kupa","Santos"]],["Ünlüler (Dünya)",2,"DIEGO MARADONA",["Tanrı'nın Eli","Arjantin","Napoli","10 numara","1986"]],["Ünlüler (Dünya)",2,"MICHAEL JORDAN",["NBA","Chicago Bulls","23","Ayakkabı","Basketbol"]],["Ünlüler (Dünya)",2,"KOBE BRYANT",["Black Mamba","Lakers","Helikopter","Basketbol","24"]],["Ünlüler (Dünya)",2,"MUHAMMAD ALI",["Kelebek gibi uç","Arı gibi sok","Boks","Ağır sıklet","Cassius"]],["Ünlüler (Dünya)",2,"USAIN BOLT",["Jamaika","100 metre","Dünya rekoru","Şimşek","Koşu"]],["Ünlüler (Dünya)",2,"ROGER FEDERER",["Tenis","İsviçre","Wimbledon","Grand Slam","Raket"]],["Ünlüler (Dünya)",2,"SERENA WILLIAMS",["Tenis","Grand Slam","Kız kardeş","ABD","Raket"]],["Ünlüler (Dünya)",2,"MICHAEL SCHUMACHER",["Formula 1","Ferrari","7 şampiyonluk","Almanya","Pilot"]],["Ünlüler (Dünya)",2,"STEVE JOBS",["Apple","iPhone","Boğazlı kazak","Pixar","Tanıtım"]],["Ünlüler (Dünya)",2,"BILL GATES",["Microsoft","Windows","Vakıf","Gözlük","Zengin"]],["Ünlüler (Dünya)",2,"ELON MUSK",["Tesla","SpaceX","Mars","X","Elektrikli"]],["Bilim & Teknoloji",1,"BİLGİSAYAR",["Klavye","Ekran","Fare","İnternet","Yazılım"]],["Bilim & Teknoloji",1,"TELEFON",["Arama","Ekran","Şarj","Uygulama","Mesaj"]],["Bilim & Teknoloji",1,"KULAKLIK",["Ses","Bluetooth","Müzik","Kablo","Takmak"]],["Bilim & Teknoloji",1,"KAMERA",["Fotoğraf","Lens","Flaş","Çekmek","Video"]],["Bilim & Teknoloji",1,"DRONE",["Kumanda","Uçmak","Pervane","Hava","Çekim"]],["Bilim & Teknoloji",1,"ŞARJ ALETİ",["Priz","Kablo","Batarya","Pil","Adaptör"]],["Bilim & Teknoloji",1,"TABLET",["Dokunmatik","Ekran","Kalem","iPad","Uygulama"]],["Bilim & Teknoloji",1,"YAZICI",["Kağıt","Mürekkepli","Toner","Çıktı","Taramak"]],["Bilim & Teknoloji",1,"KLAVYE",["Tuş","Yazmak","Harf","Bilgisayar","Enter"]],["Bilim & Teknoloji",1,"MODEM",["Wi-Fi","İnternet","Anten","Işık","Bağlantı"]],["Bilim & Teknoloji",1,"ROBOT",["Yapay zeka","Metal","Kod","Otomatik","Makine"]],["Bilim & Teknoloji",1,"TELESKOP",["Yıldız","Gezegen","Uzay","Mercek","Bakmak"]],["Bilim & Teknoloji",1,"MİKROSKOP",["Bakteri","Hücre","Büyütmek","Laboratuvar","Lam"]],["Bilim & Teknoloji",1,"MIKNATIS",["Çekmek","Demir","Kutup","İtmek","Metal"]],["Bilim & Teknoloji",1,"ELEKTRİK",["Priz","Kablo","Akım","Fatura","Kesinti"]],["Bilim & Teknoloji",1,"YERÇEKİMİ",["Newton","Elma","Düşmek","Kütle","Uzay"]],["Bilim & Teknoloji",3,"ALGORİTMA",["Adım","Akış şeması","Kod","Çözüm","Bilgisayar"]],["Bilim & Teknoloji",2,"YAPAY ZEKA",["Makine öğrenmesi","Model","Veri","Robot","ChatGPT"]],["Bilim & Teknoloji",3,"KRİPTOGRAFİ",["Şifre","Gizli","Anahtar","Çözmek","Güvenlik"]],["Bilim & Teknoloji",3,"KUANTUM",["Süperpozisyon","Foton","Kübit","Belirsizlik","Fizik"]],["Bilim & Teknoloji",3,"BLOCKCHAIN",["Blok zincir","Bitcoin","Merkeziyetsiz","Defter","Kripto"]],["Bilim & Teknoloji",2,"SİBER GÜVENLİK",["Hacker","Firewall","Saldırı","Parola","Koruma"]],["Bilim & Teknoloji",2,"BULUT BİLİŞİM",["Sunucu","Depolama","İnternet","Drive","Sanal"]],["Bilim & Teknoloji",2,"VERİTABANI",["Tablo","SQL","Kayıt","Sorgu","Depo"]],["Bilim & Teknoloji",2,"SUNUCU",["Server","İstemci","Barındırma","Veri merkezi","İstek"]],["Bilim & Teknoloji",2,"AÇIK KAYNAK",["GitHub","Ücretsiz","Kod","Topluluk","Linux"]],["Bilim & Teknoloji",2,"SANAL GERÇEKLİK",["Gözlük","VR","Simülasyon","3 boyut","Metaverse"]],["Bilim & Teknoloji",2,"ARTIRILMIŞ GERÇEKLİK",["AR","Kamera","Katman","Pokemon","Dünya"]],["Bilim & Teknoloji",2,"PİKSEL",["Ekran","Çözünürlük","Nokta","Görüntü","Renk"]],["Bilim & Teknoloji",2,"ÇİP",["Yarı iletken","Silikon","İşlemci","Devre","Kıtlık"]],["Bilim & Teknoloji",3,"TRANSİSTÖR",["Anahtar","Sinyal","Silikon","Devre","Elektronik"]],["Bilim & Teknoloji",3,"SÜPERİLETKEN",["Direnç","Sıfır","Soğutma","Mıknatıs","Akım"]],["Bilim & Teknoloji",3,"FOTOSENTEZ",["Klorofil","Güneş","Yaprak","Oksijen","Karbondioksit"]],["Bilim & Teknoloji",3,"KROMOZOM",["DNA","Gen","Hücre","X","Y"]],["Bilim & Teknoloji",3,"MİTOKONDRİ",["Enerji","ATP","Hücre","Santral","Organel"]],["Bilim & Teknoloji",3,"CRISPR",["Gen düzenleme","DNA","Makas","Biyoloji","Mutasyon"]],["Bilim & Teknoloji",3,"ANTİKOR",["Bağışıklık","Aşı","Virüs","Savunma","Kan"]],["Bilim & Teknoloji",2,"BAKTERİ",["Mikrop","Antibiyotik","Tek hücre","Kültür","Hastalık"]],["Bilim & Teknoloji",2,"VİRÜS",["Salgın","Bulaşıcı","Aşı","Konak","Grip"]],["Bilim & Teknoloji",2,"AŞI",["Bağışıklık","İğne","Doz","Salgın","Koruma"]],["Bilim & Teknoloji",3,"ENZİM",["Katalizör","Protein","Sindirim","Tepkime","Hızlandırmak"]],["Bilim & Teknoloji",3,"NÖRON",["Sinir hücresi","Beyin","Sinaps","Elektrik","Akson"]],["Bilim & Teknoloji",2,"DOPAMİN",["Ödül","Mutluluk","Hormon","Motivasyon","Beyin"]],["Bilim & Teknoloji",2,"ADRENALİN",["Korku","Heyecan","Kalp","Kaç veya savaş","Hormon"]],["Bilim & Teknoloji",3,"PLASEBO",["Şeker hapı","İlaç","İnanç","Deney","Etki"]],["Bilim & Teknoloji",3,"TERMODİNAMİK",["Isı","Enerji","Entropi","Yasa","Sıcaklık"]],["Bilim & Teknoloji",3,"ENTROPİ",["Düzensizlik","Termodinamik","Isı","Zaman","Artış"]],["Bilim & Teknoloji",2,"SÜRTÜNME",["Kuvvet","Yüzey","Direnç","Isı","Kaymak"]],["Bilim & Teknoloji",3,"MOMENTUM",["Kütle","Hız","Çarpışma","Fizik","Hareket"]],["Bilim & Teknoloji",3,"DOPPLER ETKİSİ",["Ambulans","Siren","Frekans","Ses","Dalga"]],["Bilim & Teknoloji",2,"FREKANS",["Hertz","Dalga","Radyo","Ses","Saniye"]],["Bilim & Teknoloji",3,"REFRAKSİYON",["Işık","Kırılma","Mercek","Prizma","Su"]],["Bilim & Teknoloji",2,"LAZER",["Işın","Odak","Kesmek","Kırmızı","Göz"]],["Bilim & Teknoloji",2,"RADYASYON",["Işıma","Çernobil","Uranyum","Röntgen","Geiger"]],["Bilim & Teknoloji",3,"İZOTOP",["Atom","Nötron","Proton","Aynı","Karbon"]],["Bilim & Teknoloji",2,"PERİYODİK TABLO",["Element","Mendeleyev","Kimya","Metal","Hidrojen"]],["Bilim & Teknoloji",3,"OKSİDASYON",["Pas","Oksijen","Elektron","Yanma","Kimya"]],["Bilim & Teknoloji",2,"ASİT",["pH","Limon","Baz","Yakıcı","Turnusol"]],["Bilim & Teknoloji",3,"POLİMER",["Plastik","Zincir","Monomer","Kimya","Naylon"]],["Bilim & Teknoloji",3,"NANOTEKNOLOJİ",["Çok küçük","Atom","Metre","Malzeme","Mikro"]],["Bilim & Teknoloji",2,"ÜÇ BOYUTLU YAZICI",["Filament","Katman","Baskı","Model","Plastik"]],["Bilim & Teknoloji",2,"FİBER OPTİK",["Işık","Kablo","Hızlı internet","Cam","İletim"]],["Bilim & Teknoloji",2,"GPS",["Uydu","Konum","Navigasyon","Harita","Sinyal"]],["Bilim & Teknoloji",2,"BLUETOOTH",["Kablosuz","Eşleştirme","Kulaklık","Kısa mesafe","Simge"]],["Bilim & Teknoloji",2,"QR KOD",["Kare","Okutmak","Kamera","Menü","Link"]],["Bilim & Teknoloji",3,"BİYOMETRİK",["Parmak izi","Yüz tanıma","İris","Kimlik","Doğrulama"]],["Bilim & Teknoloji",3,"BOTNET",["Zombi","Bilgisayar","Siber","DDoS","Saldırı"]],["Bilim & Teknoloji",3,"OLTALAMA",["Phishing","Sahte","E-posta","Şifre","Dolandırıcı"]],["Bilim & Teknoloji",2,"İNTERNET ÇEREZİ",["Tarayıcı","İzleme","Onay","Site","Kayıt"]],["Bilim & Teknoloji",2,"VPN",["Tünel","IP adresi","Gizlilik","Sunucu","Erişim"]],["Bilim & Teknoloji",2,"RAM",["Bellek","Geçici","Hız","Gigabayt","Bilgisayar"]],["Bilim & Teknoloji",2,"SSD",["Depolama","Hızlı","Disk","Sabit","Flash"]],["Bilim & Teknoloji",3,"DERLEYİCİ",["Compiler","Kod","Makine dili","Hata","Yazılım"]],["Bilim & Teknoloji",2,"HATA AYIKLAMA",["Debug","Bug","Kod","Bulmak","Çözmek"]],["Bilim & Teknoloji",3,"API",["Arayüz","Uç nokta","İstek","JSON","Bağlantı"]],["Bilim & Teknoloji",2,"OTONOM ARAÇ",["Sürücüsüz","Sensör","Lidar","Tesla","Otomobil"]],["Bilim & Teknoloji",2,"LİTYUM İYON",["Pil","Batarya","Şarj","Telefon","Elektrikli"]],["Bilim & Teknoloji",3,"HİDROJEN YAKIT",["Temiz enerji","Su","Atom","Hücre","Gaz"]],["Bilim & Teknoloji",2,"SOLAR PANEL",["Güneş","Enerji","Çatı","Elektrik","Yenilenebilir"]],["Bilim & Teknoloji",2,"RÜZGAR TÜRBİNİ",["Pervane","Enerji","Elektrik","Esinti","Yenilenebilir"]],["Bilim & Teknoloji",3,"SİSMOGRAF",["Deprem","Dalga","Çizgi","Ölçüm","Richter"]],["Bilim & Teknoloji",3,"BAROMETRE",["Basınç","Hava durumu","Atmosfer","Ölçmek","Torricelli"]],["Bilim & Teknoloji",3,"PASKAL",["Basınç","Newton","Birim","Fizik","Metrekare"]],["Bilim & Teknoloji",3,"KARANLIK MADDE",["Evren","Görünmez","Kütle","Galaksi","Enerji"]],["Bilim & Teknoloji",3,"GÖRELİLİK",["Einstein","Zaman","Işık hızı","Uzay","Bükülme"]],["Soyut & Felsefe",2,"NOSTALJİ",["Geçmiş","Özlem","Eski","Hatıra","Duygu"]],["Soyut & Felsefe",2,"EMPATİ",["Yerine koymak","Duygu","Anlamak","Başkası","Paylaşmak"]],["Soyut & Felsefe",3,"PARADOKS",["Çelişki","Döngü","Mantık","İmkansız","Söz"]],["Soyut & Felsefe",3,"İRONİ",["Alay","Ters","Söylemek","Mizah","Kastedilen"]],["Soyut & Felsefe",3,"ÜTOPYA",["Mükemmel","Hayal","Toplum","İdeal","Distopya"]],["Soyut & Felsefe",3,"DİSTOPYA",["Karanlık","Gelecek","1984","Baskı","Toplum"]],["Soyut & Felsefe",3,"MELANKOLİ",["Hüzün","Kasvet","İçine kapanık","Duygu","Karanlık"]],["Soyut & Felsefe",2,"DEJAVU",["Daha önce","Yaşamak","An","His","Tekrar"]],["Soyut & Felsefe",2,"ÖNYARGI",["Peşin","Hüküm","Tanımadan","Kalıp","Ayrımcılık"]],["Soyut & Felsefe",2,"ALÇAKGÖNÜLLÜLÜK",["Mütevazı","Kibir","Övünmemek","Ters","Erdem"]],["Soyut & Felsefe",2,"KİBİR",["Büyüklük","Ego","Kendini beğenmek","Tepeden","Gurur"]],["Soyut & Felsefe",2,"VİCDAN",["İç ses","Suçluluk","Doğru","Yanlış","Azap"]],["Soyut & Felsefe",2,"SABIR",["Beklemek","Sinirlenmemek","Tahammül","Zaman","Selamet"]],["Soyut & Felsefe",2,"MERHAMET",["Acımak","Şefkat","Affetmek","Kalp","Yardım"]],["Soyut & Felsefe",2,"VEFA",["Unutmamak","Sadakat","İyilik","Dost","Bozacı"]],["Soyut & Felsefe",2,"HOŞGÖRÜ",["Tolerans","Farklılık","Anlayış","Kabul","Mevlana"]],["Soyut & Felsefe",2,"İLLÜZYON",["Yanılsama","Göz","Gerçek değil","Sihirbaz","Algı"]],["Soyut & Felsefe",2,"SERAP",["Çöl","Su","Yanılsama","Sıcak","Görmek"]],["Soyut & Felsefe",2,"KLİŞE",["Basmakalıp","Sık kullanılan","Özgün değil","Tekrar","Bayat"]],["Soyut & Felsefe",3,"KİNAYE",["İğneleyici","Dolaylı","Üstü kapalı","Alay","Söz"]],["Soyut & Felsefe",3,"DEMAGOJİ",["Duygu sömürüsü","Kalabalık","Politika","Manipülasyon","Konuşma"]],["Soyut & Felsefe",3,"SOFİZM",["Kandırmaca","Mantık","Safsata","Tartışma","Yanıltıcı"]],["Soyut & Felsefe",3,"STOACILIK",["Kabul","Duygu kontrolü","Marcus Aurelius","Felsefe","Sakin"]],["Soyut & Felsefe",3,"NİHİLİZM",["Hiççilik","Anlam","Yokluk","Nietzsche","İnanç"]],["Soyut & Felsefe",3,"VAROLUŞÇULUK",["Sartre","Özgürlük","Anlam","Seçim","Felsefe"]],["Soyut & Felsefe",3,"PRAGMATİZM",["Faydacılık","Sonuç","Pratik","Yarar","Felsefe"]],["Soyut & Felsefe",3,"RASYONALİZM",["Akılcılık","Descartes","Mantık","Deney","Bilgi"]],["Soyut & Felsefe",3,"EMPİRİZM",["Deneycilik","Gözlem","Locke","Duyu","Bilgi"]],["Soyut & Felsefe",3,"HEDONİZM",["Hazcılık","Zevk","Mutluluk","Felsefe","Yaşam"]],["Soyut & Felsefe",3,"ALTRÜİZM",["Diğerkamlık","Bencil","Yardım","Fedakarlık","Ters"]],["Soyut & Felsefe",3,"DOGMATİZM",["Sorgulamadan","Körü körüne","İnanç","Katı","Kural"]],["Soyut & Felsefe",3,"ŞÜPHECİLİK",["Septisizm","Sorgulamak","İnanmamak","Kesin","Kanıt"]],["Soyut & Felsefe",3,"OKSİMORON",["Zıt","Sessiz çığlık","Canlı cenaze","Kelime","Yan yana"]],["Soyut & Felsefe",3,"METAFOR",["Benzetme","Mecaz","Edebiyat","Anlam","İfade"]],["Soyut & Felsefe",3,"ALEGORİ",["Sembol","Gizli anlam","Hikaye","Temsil","Hayvan Çiftliği"]],["Soyut & Felsefe",2,"KARMA",["Ektiğini biçmek","Hindistan","Dönmek","İyilik","Kötülük"]],["Soyut & Felsefe",2,"KADER",["Alın yazısı","Tesadüf","Gelecek","Kısmet","Değişmez"]],["Soyut & Felsefe",2,"TESADÜF",["Rastlantı","Şans","Beklenmedik","Planlı","Karşılaşma"]],["Soyut & Felsefe",2,"SEZGİ",["Altıncı his","İçgüdü","Mantık","Hissetmek","Aniden"]],["Soyut & Felsefe",2,"İLHAM",["Esin","Yaratıcılık","Fikir","Sanatçı","Gelmek"]],["Soyut & Felsefe",2,"ÖZGÜVEN",["Kendine inanmak","Cesaret","Yüksek","Eksik","Psikoloji"]],["Soyut & Felsefe",2,"ERTELEME",["Sonra","Prokrastinasyon","İş","Zaman","Üşenmek"]],["Soyut & Felsefe",3,"TÜKENMİŞLİK",["Burnout","Yorgunluk","İş stresi","Enerji","Bıkmak"]],["Soyut & Felsefe",3,"ANKSİYETE",["Kaygı","Endişe","Panik","Kalp","Gelecek"]],["Soyut & Felsefe",2,"FOBİ",["Korku","Yükseklik","Kapalı alan","Mantıksız","Örümcek"]],["Soyut & Felsefe",3,"OBSESYON",["Takıntı","Düşünce","Tekrar","El yıkamak","Zorlantı"]],["Soyut & Felsefe",3,"NARSİSİZM",["Kendine aşık","Ayna","Ego","Empati yok","Kişilik"]],["Soyut & Felsefe",3,"STOKHOLM SENDROMU",["Rehine","Aşık olmak","Kaçıran","Empati","İsveç"]],["Soyut & Felsefe",3,"IMPOSTOR SENDROMU",["Sahtekar","Yetersiz","Başarı","Hak etmemek","Şans"]],["Soyut & Felsefe",3,"BİLİŞSEL ÇELİŞKİ",["Fikir","Davranış","Uyumsuzluk","Rahatsızlık","Bahane"]],["Soyut & Felsefe",2,"TRAVMA",["Ağır olay","İz","Psikoloji","Kabus","Yara"]],["Soyut & Felsefe",3,"İÇGÖRÜ",["Farkındalık","Kendini tanımak","Anlayış","Derin","İç"]],["Soyut & Felsefe",3,"MANİPÜLASYON",["Yönlendirme","Çıkar","Aldatmak","Kontrol","Oyun"]],["Soyut & Felsefe",3,"GASLIGHTING",["Deli misin","Algı","Şüphe","Manipülasyon","İnkar"]],["Soyut & Felsefe",2,"KARİZMA",["Çekicilik","Etkileyici","Lider","Aura","Duruş"]],["Soyut & Felsefe",2,"ESTETİK",["Güzellik","Sanat","Uyum","Zevk","Görünüm"]],["Soyut & Felsefe",2,"ETİK",["Ahlak","Doğru","İlke","Meslek","Değer"]],["Soyut & Felsefe",2,"ADALET",["Terazi","Eşitlik","Hak","Gözü bağlı","Hukuk"]],["Soyut & Felsefe",2,"ÖZGÜRLÜK",["Kısıt","Hapis","İrade","Kuş","Bağımsızlık"]],["Soyut & Felsefe",2,"DİSİPLİN",["Kural","Düzen","Süreklilik","Asker","Alışkanlık"]],["Soyut & Felsefe",2,"SADAKAT",["Bağlılık","İhanet","Güven","Vefa","Söz"]],["Soyut & Felsefe",2,"İHANET",["Arkadan bıçaklamak","Sırt","Aldatmak","Güven","Sadakat"]],["Soyut & Felsefe",2,"İNTİKAM",["Öç","Karşılık","Soğuk yemek","Zarar","Geri"]],["Soyut & Felsefe",2,"AFFETMEK",["Bağışlamak","Kin","Özür","Unutmak","Hata"]],["Soyut & Felsefe",2,"GİZEM",["Sır","Bilinmez","Merak","Esrar","Çözülmeyen"]],["Soyut & Felsefe",2,"TECRÜBE",["Deneyim","Yaşamak","Ders","Zaman","Hata"]],["Soyut & Felsefe",2,"BİLGE",["Akıllı","Yaşlı","Tecrübe","Öngörü","Söz"]],["Soyut & Felsefe",2,"İSTİKRAR",["Denge","Süreklilik","Değişmemek","Ekonomi","Düzen"]],["Soyut & Felsefe",2,"KAOS",["Kargaşa","Düzen","Karmaşa","Kelebek etkisi","Kontrolsüz"]],["Soyut & Felsefe",2,"OTORİTE",["Güç","Yetki","Kural","Lider","İtaat"]],["Soyut & Felsefe",2,"TABU",["Yasak","Konuşulmayan","Oyun","Toplum","Korku"]],["Soyut & Felsefe",3,"SİMYA",["Altın","Dönüştürmek","Eski","Kimya","İksir"]],["Soyut & Felsefe",3,"EPİFANİ",["Ani aydınlanma","Fark ediş","Evreka","An","Kavramak"]],["Soyut & Felsefe",3,"KATARSİS",["Arınma","Duygu","Boşalmak","Tiyatro","Ağlamak"]],["Soyut & Felsefe",3,"SİNİZM",["Güvensizlik","Alaycı","Çıkar","İnsanlar","Kötümser"]],["Soyut & Felsefe",2,"ÇARESİZLİK",["Çıkış yok","Umut","Yardım","El kol","Duygu"]],["Soyut & Felsefe",2,"MERAK",["Bilmek","Soru","Kedi","İlgi","Keşif"]],["Soyut & Felsefe",2,"CESARET",["Korku","Cesur","Atılmak","Kahraman","Yürek"]],["Soyut & Felsefe",2,"KISKANÇLIK",["Çekememek","Yeşil göz","Haset","İlişki","Başkası"]],["Soyut & Felsefe",2,"MÜCADELE",["Savaş","Vazgeçmemek","Çaba","Zorluk","Direnç"]],["Tarih & Mitoloji",2,"RÖNESANS",["Yeniden doğuş","İtalya","Sanat","Da Vinci","Orta Çağ"]],["Tarih & Mitoloji",2,"SANAYİ DEVRİMİ",["Buhar","Fabrika","İngiltere","Makine","18. yüzyıl"]],["Tarih & Mitoloji",2,"FRANSIZ İHTİLALİ",["1789","Giyotin","Bastille","Özgürlük","Kral"]],["Tarih & Mitoloji",2,"İPEK YOLU",["Çin","Ticaret","Kervan","Baharat","Anadolu"]],["Tarih & Mitoloji",2,"SOĞUK SAVAŞ",["ABD","Sovyetler","Nükleer","Berlin Duvarı","Casus"]],["Tarih & Mitoloji",2,"BERLİN DUVARI",["Almanya","1989","Doğu","Batı","Yıkılmak"]],["Tarih & Mitoloji",3,"MAGNA CARTA",["İngiltere","Kral John","1215","Yetki","Belge"]],["Tarih & Mitoloji",3,"FEODALİZM",["Derebeylik","Orta Çağ","Şato","Toprak","Köylü"]],["Tarih & Mitoloji",2,"HAÇLI SEFERLERİ",["Kudüs","Orta Çağ","Şövalye","Din","Savaş"]],["Tarih & Mitoloji",2,"PİRAMİT",["Mısır","Firavun","Gize","Mezar","Üçgen"]],["Tarih & Mitoloji",2,"MUMYA",["Mısır","Sargı","Firavun","Mezar","Ölü"]],["Tarih & Mitoloji",3,"HİYEROGLİF",["Mısır","Resim yazısı","Taş","Rosetta","Alfabe"]],["Tarih & Mitoloji",2,"GLADYATÖR",["Arena","Roma","Kolezyum","Kılıç","Dövüş"]],["Tarih & Mitoloji",2,"VİKİNG",["İskandinav","Balta","Miğfer","Gemi","Yağma"]],["Tarih & Mitoloji",2,"SAMURAY",["Japonya","Katana","Zırh","Onur","Savaşçı"]],["Tarih & Mitoloji",2,"NİNJA",["Japonya","Gizli","Siyah","Shuriken","Suikast"]],["Tarih & Mitoloji",2,"ŞÖVALYE",["Zırh","At","Kılıç","Orta Çağ","Kalkan"]],["Tarih & Mitoloji",2,"TRUVA ATI",["Tahta","İçine saklanmak","Çanakkale","Savaş","Hile"]],["Tarih & Mitoloji",2,"ZEUS",["Şimşek","Olimpos","Yunan","Tanrı","Kral"]],["Tarih & Mitoloji",2,"POSEİDON",["Deniz","Üç dişli","Yunan","Mızrak","Deprem"]],["Tarih & Mitoloji",2,"HADES",["Yeraltı","Ölüler","Yunan","Cehennem","Kerberos"]],["Tarih & Mitoloji",2,"ATHENA",["Bilgelik","Baykuş","Atina","Savaş","Tanrıça"]],["Tarih & Mitoloji",2,"HERKÜL",["12 görev","Güçlü","Yunan","Yarı tanrı","Aslan"]],["Tarih & Mitoloji",3,"MEDUSA",["Yılan saç","Taşa çevirmek","Göz","Perseus","Bakmak"]],["Tarih & Mitoloji",2,"PEGASUS",["Kanatlı at","Uçmak","Mitoloji","Beyaz","Yunan"]],["Tarih & Mitoloji",3,"MİNOTAUR",["Labirent","Boğa","Girit","Yarı insan","Theseus"]],["Tarih & Mitoloji",3,"İKARUS",["Güneş","Balmumu","Kanat","Eriyip düşmek","Uçmak"]],["Tarih & Mitoloji",3,"PANDORA'NIN KUTUSU",["Açmak","Kötülük","Umut","Yasak","Mitoloji"]],["Tarih & Mitoloji",3,"SİSİFOS",["Kaya","Tepe","Yuvarlamak","Sonsuz","Ceza"]],["Tarih & Mitoloji",2,"ANKA KUŞU",["Küllerinden doğmak","Ateş","Efsane","Zümrüdüanka","Ölümsüz"]],["Tarih & Mitoloji",2,"THOR",["Çekiç","İskandinav","Şimşek","Odin","Mjölnir"]],["Tarih & Mitoloji",2,"ODİN",["Tek göz","Valhalla","İskandinav","Kuzgun","Baba"]],["Tarih & Mitoloji",2,"LOKİ",["Kurnaz","İskandinav","Thor","Şekilden şekle","Kardeş"]],["Tarih & Mitoloji",3,"ANUBİS",["Çakal baş","Mısır","Mumya","Ölüm","Terazi"]],["Tarih & Mitoloji",3,"SPHİNKS",["Aslan","Bilmece","Mısır","Yüz","Gize"]],["Tarih & Mitoloji",2,"EJDERHA",["Ateş","Kanat","Pul","Masal","Mağara"]],["Tarih & Mitoloji",2,"DENİZ KIZI",["Kuyruk","Balık","Şarkı","Okyanus","Ariel"]],["Tarih & Mitoloji",3,"İSKİTLER",["Atlı","Bozkır","Savaşçı","Altın","Tarih"]],["Tarih & Mitoloji",2,"GÖKTÜRKLER",["Orhun","Kurt","Ergenekon","Kağan","Alfabe"]],["Tarih & Mitoloji",3,"ORHUN YAZITLARI",["Moğolistan","Bilge Kağan","Tonyukuk","Taş","Türkçe"]],["Tarih & Mitoloji",2,"MALAZGİRT",["1071","Alparslan","Anadolu","Bizans","Savaş"]],["Tarih & Mitoloji",2,"İSTANBUL'UN FETHİ",["1453","Fatih","Bizans","Şahi topu","Surlar"]],["Tarih & Mitoloji",2,"ÇANAKKALE SAVAŞI",["1915","Gelibolu","Seyit Onbaşı","Nusret","Geçilmez"]],["Tarih & Mitoloji",2,"KURTULUŞ SAVAŞI",["İstiklal","Atatürk","Sakarya","Dumlupınar","1922"]],["Tarih & Mitoloji",3,"LOZAN ANTLAŞMASI",["İsviçre","1923","İsmet İnönü","Bağımsızlık","Sınır"]],["Tarih & Mitoloji",3,"TANZİMAT FERMANI",["1839","Gülhane","Osmanlı","Reform","Eşitlik"]],["Tarih & Mitoloji",3,"LALE DEVRİ",["III. Ahmed","Osmanlı","Çiçek","Matbaa","İbrahim Müteferrika"]],["Tarih & Mitoloji",2,"YENİÇERİ",["Osmanlı","Ordu","Devşirme","Kazan","Kışla"]],["Tarih & Mitoloji",2,"GİYOTİN",["İdam","Bıçak","Fransa","Boyun","İhtilal"]],["Tarih & Mitoloji",2,"TAŞ DEVRİ",["Mağara","Avcı","Tarih öncesi","Ateş","Çakmak"]],["Tarih & Mitoloji",2,"BRONZ ÇAĞI",["Tunç","Maden","Bakır","Kalay","Eski"]],["Tarih & Mitoloji",3,"MEZOPOTAMYA",["Dicle","Fırat","Sümer","Babil","Çivi yazısı"]],["Tarih & Mitoloji",3,"HAMMURABİ",["Kanun","Kısasa kısas","Babil","Stel","Adalet"]],["Tarih & Mitoloji",2,"BABİL'İN ASMA BAHÇELERİ",["Yedi Harika","Teras","Sulama","Kraliçe","Irak"]],["Tarih & Mitoloji",3,"SÜMERLER",["Çivi yazısı","Ziggurat","Tekerlek","Mezopotamya","İlk"]],["Tarih & Mitoloji",3,"HİTİTLER",["Hattuşa","Çorum","Kadeş","Anadolu","Güneş Kursu"]],["Tarih & Mitoloji",3,"LİDYALILAR",["Para","Sardes","Manisa","Takas","Altın"]],["Tarih & Mitoloji",3,"FRİGLER",["Gordion","Midas","Eşek kulağı","Ankara","Tümülüs"]],["Tarih & Mitoloji",3,"URARTULAR",["Van","Kale","Su kanalı","Doğu Anadolu","Tuşpa"]],["Tarih & Mitoloji",2,"EFES",["İzmir","Artemis","Celsus","Antik kent","Tiyatro"]],["Tarih & Mitoloji",3,"GÖBEKLİTEPE",["Şanlıurfa","12 bin yıl","T sütun","İlk tapınak","Kazı"]],["Tarih & Mitoloji",2,"AZTEKLER",["Meksika","Güneş","Kurban","İmparatorluk","Piramit"]],["Tarih & Mitoloji",2,"MAYALAR",["Takvim","2012","Meksika","Piramit","Astronomi"]],["Tarih & Mitoloji",2,"İNKALAR",["Peru","Machu Picchu","And Dağları","Altın","İmparatorluk"]],["Tarih & Mitoloji",3,"POMPEİ",["Vezüv","Volkan","Kül","İtalya","Taşlaşmış"]],["Tarih & Mitoloji",2,"TITANIC",["1912","Buzdağı","Okyanus","Batmak","Gemi"]],["Tarih & Mitoloji",2,"APOLLO 11",["Ay","Neil Armstrong","1969","NASA","Adım"]],["Tarih & Mitoloji",2,"ÇERNOBİL",["Ukrayna","1986","Nükleer","Patlama","Radyasyon"]],["Tarih & Mitoloji",2,"PEARL HARBOR",["Hawaii","Japonya","1941","Baskın","ABD"]],["Tarih & Mitoloji",3,"KÜBA FÜZE KRİZİ",["1962","Kennedy","Nükleer","Sovyetler","Soğuk Savaş"]],["Tarih & Mitoloji",3,"ROSETTA TAŞI",["Mısır","Üç dil","Hiyeroglif","Çözmek","British Museum"]],["Tarih & Mitoloji",2,"KOLOMB",["1492","Amerika","Keşif","İspanya","Hindistan"]],["Tarih & Mitoloji",2,"MAGELLAN",["Dünya turu","Boğaz","Okyanus","Gemi","Denizci"]],["Tarih & Mitoloji",2,"MARCO POLO",["Venedik","Çin","İpek Yolu","Gezgin","Kubilay"]],["Tarih & Mitoloji",3,"SÜVEYŞ KANALI",["Mısır","Akdeniz","Kızıldeniz","Gemi","Ever Given"]],["Sinema & Edebiyat",1,"SİNEMA",["Film","Mısır","Koltuk","Perde","Yönetmen"]],["Sinema & Edebiyat",1,"DİZİ",["Bölüm","Sezon","Oyuncu","Netflix","İzlemek"]],["Sinema & Edebiyat",1,"TİYATRO",["Sahne","Perde","Alkış","Oyuncu","Bilet"]],["Sinema & Edebiyat",1,"KİTAP",["Sayfa","Okumak","Yazar","Roman","Kütüphane"]],["Sinema & Edebiyat",2,"HABABAM SINIFI",["Rıfat Ilgaz","Mahmut Hoca","Şaban","Yatılı","Okul"]],["Sinema & Edebiyat",2,"TOSUN PAŞA",["Tellioğulları","Seferoğulları","Yeşil Vadi","Hamam","Şaban"]],["Sinema & Edebiyat",2,"SÜT KARDEŞLER",["Gulyabani","Şaban","Ramazan","Konak","Yeşilçam"]],["Sinema & Edebiyat",2,"BABA",["Godfather","Corleone","Mafya","Marlon Brando","İtalya"]],["Sinema & Edebiyat",2,"MATRİX",["Kırmızı hap","Mavi hap","Neo","Simülasyon","Mermi"]],["Sinema & Edebiyat",2,"BAŞLANGIÇ",["Inception","Rüya","Topaç","Katman","Nolan"]],["Sinema & Edebiyat",2,"YILDIZLARARASI",["Interstellar","Kara delik","Murph","Zaman","Uzay"]],["Sinema & Edebiyat",2,"DÖVÜŞ KULÜBÜ",["İlk kural","Sabun","Tyler Durden","Brad Pitt","Konuşma"]],["Sinema & Edebiyat",2,"ESARETİN BEDELİ",["Hapishane","Tünel","Poster","Andy","Kaçış"]],["Sinema & Edebiyat",2,"FORREST GUMP",["Çikolata kutusu","Koşmak","Bank","Tom Hanks","Karides"]],["Sinema & Edebiyat",2,"HARRY POTTER",["Hogwarts","Asa","Voldemort","Gözlük","Yara izi"]],["Sinema & Edebiyat",2,"YÜZÜKLERİN EFENDİSİ",["Frodo","Mordor","Gollum","Tek yüzük","Hobbit"]],["Sinema & Edebiyat",2,"STAR WARS",["Darth Vader","Işın kılıcı","Jedi","Güç","Luke"]],["Sinema & Edebiyat",2,"AVENGERS",["Marvel","Iron Man","Thanos","Süper kahraman","Eldiven"]],["Sinema & Edebiyat",2,"BATMAN",["Gotham","Joker","Yarasa","Bruce Wayne","Pelerin"]],["Sinema & Edebiyat",2,"JOKER",["Gülümseme","Makyaj","Batman","Palyaço","Gotham"]],["Sinema & Edebiyat",2,"ÖRÜMCEK ADAM",["Ağ","Peter Parker","Bina","Kırmızı","Marvel"]],["Sinema & Edebiyat",2,"BREAKING BAD",["Walter White","Kimya","Mavi","Karavan","Jesse"]],["Sinema & Edebiyat",2,"GAME OF THRONES",["Ejderha","Demir Taht","Kış","Stark","Dizi"]],["Sinema & Edebiyat",2,"FRIENDS",["Central Perk","Altı arkadaş","New York","Kahve","Sitcom"]],["Sinema & Edebiyat",2,"THE OFFICE",["Dunder Mifflin","Kağıt","Michael Scott","Belgesel","Komedi"]],["Sinema & Edebiyat",2,"SHERLOCK HOLMES",["Pipo","Watson","Dedektif","Baker Street","Büyüteç"]],["Sinema & Edebiyat",2,"LA CASA DE PAPEL",["Kırmızı tulum","Dali maske","Profesör","Soygun","Bella Ciao"]],["Sinema & Edebiyat",2,"SQUID GAME",["Yeşil ışık","Kore","Eşofman","Dalgona","Ölüm"]],["Sinema & Edebiyat",2,"KURTLAR VADİSİ",["Polat Alemdar","Çakır","Memati","Mafya","Konsey"]],["Sinema & Edebiyat",2,"AVRUPA YAKASI",["Burhan Altıntop","Aslı","Volkan","Dergi","Nişantaşı"]],["Sinema & Edebiyat",2,"LEYLA İLE MECNUN",["İsmail Abi","Erdal Bakkal","Kireçburnu","Absürt","Gemi"]],["Sinema & Edebiyat",2,"ÇALIKUŞU",["Feride","Kamran","Reşat Nuri","Öğretmen","Roman"]],["Sinema & Edebiyat",2,"SUÇ VE CEZA",["Raskolnikov","Balta","Tefeci","Dostoyevski","Vicdan"]],["Sinema & Edebiyat",2,"SEFİLLER",["Jean Valjean","Ekmek","Victor Hugo","Javert","Fransa"]],["Sinema & Edebiyat",2,"KÜÇÜK PRENS",["Gül","Tilki","Gezegen","Koyun","Pilot"]],["Sinema & Edebiyat",2,"SİMYACI",["Santiago","Çoban","Hazine","Paulo Coelho","Evren"]],["Sinema & Edebiyat",2,"HAYVAN ÇİFTLİĞİ",["Domuz","Napolyon","Orwell","Eşitlik","İsyan"]],["Sinema & Edebiyat",2,"DON KİŞOT",["Yel değirmeni","Sancho","Rosinante","Şövalye","İspanya"]],["Sinema & Edebiyat",2,"ROMEO VE JULIET",["Balkon","Zehir","Shakespeare","Verona","Aşk"]],["Sinema & Edebiyat",2,"HAMLET",["Olmak ya da olmamak","Kafatası","Danimarka","Hayalet","İntikam"]],["Sinema & Edebiyat",3,"FARELER VE İNSANLAR",["Lennie","George","Steinbeck","Tavşan","Çiftlik"]],["Sinema & Edebiyat",3,"KÜRK MANTOLU MADONNA",["Maria Puder","Raif Efendi","Berlin","Sabahattin Ali","Tablo"]],["Sinema & Edebiyat",2,"AŞK-I MEMNU",["Bihter","Behlül","Adnan","Halit Ziya","Yalı"]],["Sinema & Edebiyat",3,"SAATLERİ AYARLAMA ENSTİTÜSÜ",["Hayri İrdal","Halit Ayarcı","Tanpınar","Roman","Zaman"]],["Sinema & Edebiyat",3,"DEDE KORKUT",["Oğuz","Hikaye","Kopuz","Destan","Ad koymak"]],["Sinema & Edebiyat",2,"DRACULA",["Vampir","Transilvanya","Kan","Sarımsak","Kont"]],["Sinema & Edebiyat",2,"FRANKENSTEIN",["Canavar","Şimşek","Laboratuvar","Mary Shelley","Dikiş"]],["Sinema & Edebiyat",2,"ALİS HARİKALAR DİYARINDA",["Tavşan","Delik","Şapkacı","Kraliçe","Kedi"]],["Sinema & Edebiyat",2,"PİNOKYO",["Tahta","Uzun burun","Yalan","Geppetto","Kukla"]],["Sinema & Edebiyat",2,"OSCAR ÖDÜLÜ",["Akademi","Altın heykel","Hollywood","Kırmızı halı","Film"]],["Sinema & Edebiyat",3,"ALTIN PALMİYE",["Cannes","Festival","Fransa","En iyi film","Ödül"]],["Sinema & Edebiyat",2,"SENARYO",["Diyalog","Sahne","Yazmak","Film","Replik"]],["Sinema & Edebiyat",2,"DUBLAJ",["Seslendirme","Türkçe","Çeviri","Mikrofon","Ağız"]],["Sinema & Edebiyat",2,"ALTYAZI",["Çeviri","Okumak","Ekran altı","Yabancı","Film"]],["Sinema & Edebiyat",3,"SÜRPRİZ SON",["Plot twist","Şaşırtıcı","Final","Beklenmedik","Dönüm"]],["Sinema & Edebiyat",2,"SPOILER",["Sonunu söylemek","Bozmak","İzlemeden","Tadını kaçırmak","Uyarı"]],["Sinema & Edebiyat",3,"CAMEO",["Kısa rol","Ünlü","Sürpriz","Stan Lee","Görünmek"]],["Sinema & Edebiyat",3,"KLAKET",["Motor","Kestik","Siyah beyaz","Sahne","Çekim"]],["Sinema & Edebiyat",3,"DUBLÖR",["Tehlikeli","Yerine geçmek","Atlamak","Oyuncu","Aksiyon"]],["Sinema & Edebiyat",3,"YEŞİL PERDE",["Chroma key","Efekt","Arka plan","Stüdyo","Bilgisayar"]],["Sinema & Edebiyat",2,"MONTAJ",["Kurgu","Kesmek","Birleştirmek","Video","Zaman çizelgesi"]],["Sinema & Edebiyat",2,"BELGESEL",["Gerçek","Doğa","Bilgi","Anlatıcı","Tarih"]],["Sinema & Edebiyat",2,"ANİMASYON",["Çizgi film","Pixar","Seslendirme","Kare","Bilgisayar"]],["Sinema & Edebiyat",3,"SİTCOM",["Durum komedisi","Kahkaha efekti","Bölüm","Dizi","Ev"]],["Sinema & Edebiyat",2,"FRAGMAN",["Tanıtım","Kısa","Sinema öncesi","Trailer","Sahne"]],["Sinema & Edebiyat",3,"TRİLOJİ",["Üçleme","Seri","Devam","Film","Kitap"]],["Sinema & Edebiyat",2,"BİLİM KURGU",["Uzay","Gelecek","Robot","Zaman makinesi","Tür"]],["Sinema & Edebiyat",3,"FABL",["Hayvan","Konuşmak","Ders","Ezop","La Fontaine"]],["Sinema & Edebiyat",3,"OTOBİYOGRAFİ",["Kendi hayatı","Yazmak","Anı","Kitap","Yazar"]],["Sinema & Edebiyat",3,"MANİFESTO",["Bildirge","İlke","Açıklama","Hareket","Metin"]],["Sinema & Edebiyat",3,"PROLOG",["Giriş","Başlangıç","Ön söz","Epilog","Roman"]],["Sinema & Edebiyat",3,"EPİLOG",["Sonuç","Bitiş","Kapanış","Prolog","Roman"]],["Sinema & Edebiyat",3,"ANTOLOJİ",["Seçki","Derleme","Şiir","Hikaye","Bir arada"]],["Sinema & Edebiyat",2,"MANGA",["Japon","Çizgi roman","Siyah beyaz","Anime","Sağdan sola"]],["Sinema & Edebiyat",2,"KARİKATÜR",["Mizah","Çizim","Balon","Abartı","Dergi"]],["Sinema & Edebiyat",2,"ROMAN",["Uzun","Kurgu","Bölüm","Kahraman","Kitap"]],["Sinema & Edebiyat",3,"SONE",["14 dize","Şiir","Shakespeare","Kafiye","Nazım"]],["Sinema & Edebiyat",3,"GAZEL",["Divan","Beyit","Aşk","Şiir","Şair"]],["Sinema & Edebiyat",2,"TEKERLEME",["Hızlı","Şu yoğurdu","Dil","Sarımsak","Tekrar"]],["Sinema & Edebiyat",2,"ATASÖZÜ",["Anonim","Öğüt","Kısa","Deneyim","Deyim"]],["Müzik & Sanat",1,"MÜZİK",["Şarkı","Melodi","Dinlemek","Nota","Ritim"]],["Müzik & Sanat",1,"PİYANO",["Tuş","Siyah","Beyaz","Kuyruklu","Çalmak"]],["Müzik & Sanat",1,"GİTAR",["Tel","Akustik","Elektro","Pena","Akor"]],["Müzik & Sanat",1,"KEMAN",["Yay","Klasik","Tel","Çene","Orkestra"]],["Müzik & Sanat",1,"DAVUL",["Ritim","Baget","Vurmak","Bateri","Ramazan"]],["Müzik & Sanat",1,"KONSER",["Sahne","Bilet","Alkış","Şarkıcı","Kalabalık"]],["Müzik & Sanat",2,"BAĞLAMA",["Saz","Tezene","Türkü","Perde","Anadolu"]],["Müzik & Sanat",3,"NEY",["Kamış","Mevlana","Üflemek","Tasavvuf","Delik"]],["Müzik & Sanat",3,"UD",["Armut","Mızrap","Türk sanat","Tel","Makam"]],["Müzik & Sanat",3,"KANUN",["Mızrap","Mandallı","Tel","Kucak","Makam"]],["Müzik & Sanat",2,"DARBUKA",["Ritim","El","Güm","Tek","Kına"]],["Müzik & Sanat",2,"SAKSAFON",["Caz","Üflemeli","Sarı","Pirinç","Boru"]],["Müzik & Sanat",2,"TROMPET",["Üflemeli","Asker","Metal","Tuş","Caz"]],["Müzik & Sanat",3,"AKORDEON",["Körük","Tuş","Fransa","Bas","Açmak"]],["Müzik & Sanat",3,"ARP",["Melek","Büyük","Tel","Üçgen","Parmak"]],["Müzik & Sanat",3,"ÇELLO",["Viyolonsel","Yay","Büyük keman","Oturmak","Klasik"]],["Müzik & Sanat",2,"ORKESTRA",["Şef","Baget","Senfoni","Konser","Enstrüman"]],["Müzik & Sanat",3,"OPERA",["Soprano","Tenor","Aria","İtalya","Sahne"]],["Müzik & Sanat",2,"BALE",["Tütü","Parmak ucu","Dans","Kuğu Gölü","Klasik"]],["Müzik & Sanat",3,"SENFONİ",["Beethoven","Orkestra","Bölüm","Klasik","Besteci"]],["Müzik & Sanat",2,"CAZ",["New Orleans","Doğaçlama","Saksafon","Blues","Ritim"]],["Müzik & Sanat",2,"BLUES",["Hüzün","Gitar","Mississippi","Siyahi","Solo"]],["Müzik & Sanat",2,"ROCK",["Elektro gitar","Bateri","Konser","Kafa sallamak","Band"]],["Müzik & Sanat",2,"HIP-HOP",["Rap","Ritim","Grafiti","DJ","Kültür"]],["Müzik & Sanat",2,"REGGAE",["Jamaika","Bob Marley","Rasta","Bas","Rahat"]],["Müzik & Sanat",2,"TANGO",["Arjantin","Dans","Kırmızı","Gül","Çift"]],["Müzik & Sanat",2,"VALS",["Üç zamanlı","Viyana","Dönmek","Balo","Dans"]],["Müzik & Sanat",2,"FLAMENKO",["İspanya","Kastanyet","Gitar","Topuk","Elbise"]],["Müzik & Sanat",2,"HORON",["Karadeniz","Kemençe","Kol kola","Titremek","Hızlı"]],["Müzik & Sanat",2,"ZEYBEK",["Ege","Efe","Diz vurmak","Yavaş","Ağır"]],["Müzik & Sanat",2,"HALAY",["Mendil","Düğün","Sıra","Omuz","Davul"]],["Müzik & Sanat",3,"METRONOM",["Tempo","Tik tak","Ölçmek","Ritim","Pratik"]],["Müzik & Sanat",2,"AKOR",["Üç nota","Gitar","Piyano","Uyum","Bas"]],["Müzik & Sanat",2,"NAKARAT",["Tekrar","Şarkı","Akılda kalan","Bölüm","Koro"]],["Müzik & Sanat",2,"SOLO",["Tek başına","Enstrüman","Şarkı","Ön plan","Performans"]],["Müzik & Sanat",2,"DÜET",["İki kişi","Birlikte","Şarkı","Ses","Söylemek"]],["Müzik & Sanat",2,"KORO",["Toplu","Şarkı","Şef","Çok sesli","İnsan"]],["Müzik & Sanat",2,"PLAK",["Pikap","İğne","Vinil","Dönmek","Nostalji"]],["Müzik & Sanat",2,"KASET",["Şerit","Kalem","Sarmak","Walkman","90'lar"]],["Müzik & Sanat",2,"MONA LISA",["Da Vinci","Louvre","Gülümseme","Tablo","Paris"]],["Müzik & Sanat",2,"YILDIZLI GECE",["Van Gogh","Girdap","Mavi","Sarı","Tablo"]],["Müzik & Sanat",2,"ÇIĞLIK",["Edvard Munch","Köprü","Ağız","Korku","Tablo"]],["Müzik & Sanat",3,"KAPLUMBAĞA TERBİYECİSİ",["Osman Hamdi","Ney","Pera","Tablo","Kırmızı"]],["Müzik & Sanat",3,"GUERNICA",["Picasso","Savaş","Siyah beyaz","İspanya","Bombardıman"]],["Müzik & Sanat",3,"KÜBİZM",["Geometrik","Picasso","Küp","Soyut","Akım"]],["Müzik & Sanat",3,"SÜRREALİZM",["Gerçeküstü","Dali","Rüya","Bilinçaltı","Akım"]],["Müzik & Sanat",3,"EMPRESYONİZM",["İzlenimcilik","Monet","Işık","Fırça","Akım"]],["Müzik & Sanat",3,"BAROK",["Gösterişli","Süslü","17. yüzyıl","Bach","Mimarlık"]],["Müzik & Sanat",2,"GOTİK",["Sivri kemer","Katedral","Karanlık","Orta Çağ","Vampir"]],["Müzik & Sanat",3,"MİNİMALİZM",["Az çoktur","Sade","Basit","Gereksiz","Tasarım"]],["Müzik & Sanat",2,"GRAFİTİ",["Sprey boya","Duvar","Sokak","Banksy","İmza"]],["Müzik & Sanat",3,"EBRU",["Su","Kitre","Boya","Osmanlı","Kağıt"]],["Müzik & Sanat",3,"KALİGRAFİ",["Güzel yazı","Hat","Kalem","Mürekkep","Harf"]],["Müzik & Sanat",3,"ORİGAMİ",["Kağıt","Katlamak","Japon","Turna","Makassız"]],["Müzik & Sanat",3,"MOZAİK",["Küçük taş","Parça","Cam","Zeugma","Birleştirme"]],["Müzik & Sanat",3,"FRESK",["Islak sıva","Duvar resmi","Tavan","İtalya","Rönesans"]],["Müzik & Sanat",2,"SERAMİK",["Kil","Çömlek","Fırın","Çini","Vazo"]],["Müzik & Sanat",2,"HEYKEL",["Mermer","Yontmak","Bronz","Davut","Kaide"]],["Müzik & Sanat",3,"OTOPORTRE",["Kendi yüzü","Ressam","Ayna","Çizmek","Selfie"]],["Müzik & Sanat",2,"KARAKALEM",["Kurşun","Gölge","Renksiz","Çizim","Resim"]],["Müzik & Sanat",2,"SULU BOYA",["Fırça","Kağıt","Islak","Şeffaf","Palet"]],["Müzik & Sanat",2,"YAĞLI BOYA",["Tuval","Şövale","Tiner","Kalın","Tablo"]],["Müzik & Sanat",2,"TUVAL",["Bez","Çerçeve","Resim","Şövale","Boya"]],["Müzik & Sanat",3,"PERSPEKTİF",["Derinlik","Uzak","Yakın","Ufuk çizgisi","Üç boyut"]],["Müzik & Sanat",3,"KONTRAST",["Zıtlık","Siyah beyaz","Aydınlık","Karanlık","Renk"]],["Coğrafya & Seyahat",1,"İSTANBUL",["Boğaz","Köprü","Vapur","Kız Kulesi","Trafik"]],["Coğrafya & Seyahat",1,"ANKARA",["Başkent","Anıtkabir","Meclis","Kızılay","Ayaz"]],["Coğrafya & Seyahat",1,"İZMİR",["Saat Kulesi","Kordon","Ege","Boyoz","Vapur"]],["Coğrafya & Seyahat",1,"ANTALYA",["Tatil","Plaj","Otel","Sıcak","Düden"]],["Coğrafya & Seyahat",1,"KAPADOKYA",["Balon","Peri bacası","Nevşehir","Mağara","Turist"]],["Coğrafya & Seyahat",1,"PARİS",["Eyfel","Fransa","Louvre","Kruvasan","Sen Nehri"]],["Coğrafya & Seyahat",1,"ROMA",["Kolezyum","İtalya","Aşk Çeşmesi","Vatikan","Pizza"]],["Coğrafya & Seyahat",1,"MISIR",["Piramit","Nil","Firavun","Çöl","Sfenks"]],["Coğrafya & Seyahat",1,"JAPONYA",["Tokyo","Suşi","Samuray","Sakura","Anime"]],["Coğrafya & Seyahat",1,"UÇAK",["Kanat","Havalimanı","Pilot","Uçmak","Bulut"]],["Coğrafya & Seyahat",1,"PASAPORT",["Yurtdışı","Vize","Seyahat","Kimlik","Damga"]],["Coğrafya & Seyahat",2,"PAMUKKALE",["Denizli","Traverten","Beyaz","Termal","Havuz"]],["Coğrafya & Seyahat",3,"NEMRUT DAĞI",["Adıyaman","Heykel","Gün doğumu","Kommagene","Baş"]],["Coğrafya & Seyahat",3,"SÜMELA MANASTIRI",["Trabzon","Maçka","Kaya","Uçurum","Karadeniz"]],["Coğrafya & Seyahat",2,"ISPARTA",["Gül","Lavanta","Eğirdir","Halı","Elma"]],["Coğrafya & Seyahat",2,"GAZİANTEP",["Baklava","Kebap","Zeugma","Fıstık","Katmer"]],["Coğrafya & Seyahat",2,"MARDİN",["Taş ev","Mezopotamya","Telkari","Midyat","Tepede"]],["Coğrafya & Seyahat",2,"ÇANAKKALE",["Truva","Boğaz","Şehitlik","Gelibolu","1915"]],["Coğrafya & Seyahat",2,"BOZCAADA",["Ada","Rüzgar gülü","Üzüm","Çanakkale","Feribot"]],["Coğrafya & Seyahat",2,"BODRUM",["Muğla","Kale","Beyaz ev","Tatil","Yat"]],["Coğrafya & Seyahat",2,"FETHİYE",["Ölüdeniz","Yamaç paraşütü","Babadağ","Kelebekler","Muğla"]],["Coğrafya & Seyahat",3,"SAFRANBOLU",["Karabük","Ev","Lokum","Osmanlı","UNESCO"]],["Coğrafya & Seyahat",2,"AYDER YAYLASI",["Rize","Kaçkar","Sis","Yeşil","Kaplıca"]],["Coğrafya & Seyahat",2,"VAN GÖLÜ",["Sodalı","İnci kefali","Akdamar","Kedi","Doğu"]],["Coğrafya & Seyahat",2,"TUZ GÖLÜ",["Flamingo","Beyaz","Konya","Ankara","Aksaray"]],["Coğrafya & Seyahat",2,"AĞRI DAĞI",["En yüksek","5137","Nuh'un Gemisi","Zirve","Doğu"]],["Coğrafya & Seyahat",2,"ULUDAĞ",["Bursa","Kayak","Teleferik","Kar","Kış"]],["Coğrafya & Seyahat",2,"ALANYA",["Kale","Kleopatra","Antalya","Plaj","Damlataş"]],["Coğrafya & Seyahat",2,"AYASOFYA",["Cami","Müze","Kubbe","Bizans","İstanbul"]],["Coğrafya & Seyahat",2,"TOPKAPI SARAYI",["Osmanlı","Padişah","Harem","Müze","Sultanahmet"]],["Coğrafya & Seyahat",2,"GALATA KULESİ",["Beyoğlu","Hezarfen","Manzara","Ceneviz","İstanbul"]],["Coğrafya & Seyahat",2,"KAPALIÇARŞI",["İstanbul","Altın","Halı","Kuyumcu","Turist"]],["Coğrafya & Seyahat",2,"KIZ KULESİ",["Üsküdar","Ada","Deniz","İstanbul","Efsane"]],["Coğrafya & Seyahat",2,"LONDRA",["Big Ben","Thames","Kırmızı otobüs","İngiltere","Yağmur"]],["Coğrafya & Seyahat",2,"VENEDİK",["Gondol","Kanal","Su","İtalya","Maske"]],["Coğrafya & Seyahat",2,"PİSA KULESİ",["Eğik","İtalya","Fotoğraf","Çan","Toskana"]],["Coğrafya & Seyahat",2,"BARSELONA",["Gaudi","Sagrada Familia","İspanya","Katalan","Camp Nou"]],["Coğrafya & Seyahat",2,"AMSTERDAM",["Bisiklet","Kanal","Hollanda","Lale","Müze"]],["Coğrafya & Seyahat",2,"PRAG",["Çekya","Astronomik saat","Vltava","Köprü","Kafka"]],["Coğrafya & Seyahat",2,"VİYANA",["Avusturya","Opera","Şnitzel","Mozart","Tuna"]],["Coğrafya & Seyahat",2,"BUDAPEŞTE",["Macaristan","Tuna","Parlamento","Termal","Zincir Köprü"]],["Coğrafya & Seyahat",2,"ATİNA",["Akropolis","Parthenon","Yunanistan","Olimpiyat","Zeytin"]],["Coğrafya & Seyahat",2,"DUBAI",["Burj Khalifa","Gökdelen","Çöl","Lüks","Palmiye"]],["Coğrafya & Seyahat",2,"NEW YORK",["Özgürlük Anıtı","Manhattan","Central Park","Sarı taksi","Times"]],["Coğrafya & Seyahat",2,"RIO DE JANEIRO",["İsa heykeli","Karnaval","Brezilya","Copacabana","Samba"]],["Coğrafya & Seyahat",2,"SYDNEY",["Opera binası","Avustralya","Kanguru","Liman","Yelken"]],["Coğrafya & Seyahat",2,"HONG KONG",["Gökdelen","Çin","Liman","Neon","Finans"]],["Coğrafya & Seyahat",2,"BANGKOK",["Tayland","Tuk tuk","Tapınak","Sokak yemeği","Sıcak"]],["Coğrafya & Seyahat",2,"İZLANDA",["Gayzer","Buzul","Kuzey ışıkları","Volkan","Reykjavik"]],["Coğrafya & Seyahat",2,"NORVEÇ",["Fiyort","Kuzey ışıkları","Oslo","Somon","Viking"]],["Coğrafya & Seyahat",2,"İSVİÇRE",["Alp","Çikolata","Saat","Banka","Tarafsız"]],["Coğrafya & Seyahat",2,"BÜYÜK KANYON",["Arizona","Colorado","Uçurum","ABD","Nehir"]],["Coğrafya & Seyahat",2,"NİAGARA ŞELALESİ",["Kanada","ABD","Su","Tekne","Sınır"]],["Coğrafya & Seyahat",3,"MACHU PICCHU",["Peru","İnka","Dağ","Antik","Bulut"]],["Coğrafya & Seyahat",2,"TAC MAHAL",["Hindistan","Beyaz mermer","Agra","Anıt","Şah Cihan"]],["Coğrafya & Seyahat",2,"ÇİN SEDDİ",["Duvar","Uzun","Asya","Savunma","İmparatorluk"]],["Coğrafya & Seyahat",3,"PETRA",["Ürdün","Kaya","Pembe","Antik","Çöl"]],["Coğrafya & Seyahat",2,"EVEREST",["Himalaya","En yüksek","8848","Nepal","Tırmanış"]],["Coğrafya & Seyahat",2,"SAHRA ÇÖLÜ",["Afrika","Kum","En büyük","Vaha","Deve"]],["Coğrafya & Seyahat",2,"AMAZON ORMANI",["Brezilya","Akciğer","Yağmur","Nehir","Yeşil"]],["Coğrafya & Seyahat",2,"SİBİRYA",["Rusya","Soğuk","Buz","Tundra","Sürgün"]],["Coğrafya & Seyahat",2,"ANTARKTİKA",["Güney Kutbu","Penguen","Buzul","Kıta","Soğuk"]],["Coğrafya & Seyahat",3,"MADAGASKAR",["Ada","Lemur","Baobab","Afrika","Film"]],["Coğrafya & Seyahat",2,"MALDİVLER",["Bungalov","Turkuaz","Hint Okyanusu","Balayı","Ada"]],["Coğrafya & Seyahat",3,"PASKALYA ADASI",["Moai","Taş heykel","Şili","Okyanus","Baş"]],["Coğrafya & Seyahat",3,"BERMUDA ŞEYTAN ÜÇGENİ",["Kayıp","Gemi","Uçak","Atlantik","Gizem"]],["Coğrafya & Seyahat",3,"FİYORT",["Norveç","Körfez","Buzul","Dar","Sarp"]],["Coğrafya & Seyahat",2,"VAHA",["Çöl","Su","Hurma","Palmiye","Yeşil"]],["Coğrafya & Seyahat",3,"DELTA",["Nehir","Ağız","Üçgen","Alüvyon","Çukurova"]],["Coğrafya & Seyahat",3,"TAKIMADA",["Adalar","Grup","Deniz","Japonya","Endonezya"]],["Coğrafya & Seyahat",2,"YARIMADA",["Üç taraf","Su","Kara","Anadolu","İtalya"]],["Coğrafya & Seyahat",2,"EKVATOR",["Enlem","Sıfır","Sıcak","Dünya","Çizgi"]],["Coğrafya & Seyahat",3,"MERİDYEN",["Boylam","Greenwich","Saat","Kutup","Çizgi"]],["Coğrafya & Seyahat",2,"BOĞAZ",["İki deniz","Dar su","Geçit","İstanbul","Cebelitarık"]],["Coğrafya & Seyahat",3,"GAYZER",["Sıcak su","Fışkırmak","Buhar","İzlanda","Yeraltı"]],["Coğrafya & Seyahat",3,"MENDERES",["Kıvrım","Nehir","Ege","Yılan","Akarsu"]],["Coğrafya & Seyahat",2,"BUZDAĞI",["Aysberg","Görünen kısım","Okyanus","Titanic","Yüzmek"]],["Coğrafya & Seyahat",2,"VİZE",["Elçilik","İzin","Pasaport","Schengen","Ülke"]],["Coğrafya & Seyahat",3,"JET LAG",["Saat farkı","Uçuş","Uyku","Yorgunluk","Kıta"]],["Coğrafya & Seyahat",2,"HOSTEL",["Ranza","Ucuz","Ortak oda","Gezgin","Sırt çantası"]],["Coğrafya & Seyahat",2,"TURİST REHBERİ",["Anlatmak","Grup","Müze","Tur","Şemsiye"]],["Coğrafya & Seyahat",2,"GÜMRÜK",["Sınır","Bavul","Vergi","Kontrol","Havalimanı"]],["Coğrafya & Seyahat",2,"BİNİŞ KARTI",["Boarding pass","Kapı","Koltuk","Uçak","Check-in"]],["Coğrafya & Seyahat",2,"KAMP",["Çadır","Uyku tulumu","Ateş","Doğa","Mat"]],["Coğrafya & Seyahat",2,"KARAVAN",["Tekerlekli ev","Kamp","Yolculuk","Tatil","Araç"]],["Yemek & Mutfak",1,"PİZZA",["Hamur","Peynir","İtalya","Dilim","Fırın"]],["Yemek & Mutfak",1,"HAMBURGER",["Köfte","Ekmek","Ketçap","Patates","Fast food"]],["Yemek & Mutfak",1,"DONDURMA",["Külah","Soğuk","Yaz","Maraş","Süt"]],["Yemek & Mutfak",1,"LAHMACUN",["Fırın","Kıyma","Limon","Maydanoz","Hamur"]],["Yemek & Mutfak",1,"BAKLAVA",["Fıstık","Şerbet","Yufka","Gaziantep","Tatlı"]],["Yemek & Mutfak",1,"MENEMEN",["Yumurta","Domates","Biber","Soğan","Kahvaltı"]],["Yemek & Mutfak",1,"ÇAY",["İnce belli","Dem","Rize","Sıcak","Bardak"]],["Yemek & Mutfak",1,"MAKARNA",["Sos","Haşlamak","İtalya","Spagetti","Peynir"]],["Yemek & Mutfak",1,"KÖFTE",["Kıyma","Mangal","Piyaz","Izgara","Ekmek"]],["Yemek & Mutfak",1,"ÇORBA",["Kaşık","Sıcak","Mercimek","Kase","Başlangıç"]],["Yemek & Mutfak",1,"BÖREK",["Yufka","Peynir","Tepsi","Fırın","Su"]],["Yemek & Mutfak",1,"KAHVE",["Fincan","Sıcak","Türk","Kafe","Köpük"]],["Yemek & Mutfak",1,"ÇİKOLATA",["Tatlı","Kakao","Bitter","Sütlü","Şeker"]],["Yemek & Mutfak",1,"İSKENDER",["Bursa","Döner","Tereyağı","Yoğurt","Pide"]],["Yemek & Mutfak",1,"MANTI",["Kayseri","Hamur","Yoğurt","Sarımsak","Küçük"]],["Yemek & Mutfak",1,"ÇİĞ KÖFTE",["Bulgur","Acı","Marul","Lavaş","Nar ekşisi"]],["Yemek & Mutfak",1,"KÜNEFE",["Hatay","Kadayıf","Peynir","Şerbet","Sıcak"]],["Yemek & Mutfak",1,"AŞURE",["Buğday","Nohut","Nar","Muharrem","Tatlı"]],["Yemek & Mutfak",1,"SÜTLAÇ",["Pirinç","Fırın","Süt","Tarçın","Tatlı"]],["Yemek & Mutfak",1,"KAZANDİBİ",["Yanık","Tavukgöğsü","Tatlı","Rulo","Sütlü"]],["Yemek & Mutfak",1,"LOKUM",["Nişasta","Pudra şekeri","Kutu","Türk","Güllü"]],["Yemek & Mutfak",1,"SİMİT",["Susam","Halka","Fırın","Sabah","Çay"]],["Yemek & Mutfak",1,"POĞAÇA",["Pastane","Peynirli","Hamur","Sabah","Fırın"]],["Yemek & Mutfak",1,"GÖZLEME",["Sac","Yufka","Peynir","Ispanak","Köy"]],["Yemek & Mutfak",1,"İMAMBAYILDI",["Patlıcan","Zeytinyağlı","Soğan","Domates","Sarımsak"]],["Yemek & Mutfak",1,"KARNIYARIK",["Patlıcan","Kıyma","Biber","Pilav","Fırın"]],["Yemek & Mutfak",3,"HÜNKARBEĞENDİ",["Patlıcan köz","Beşamel","Et","Osmanlı","Püre"]],["Yemek & Mutfak",1,"MÜCVER",["Kabak","Dereotu","Kızartma","Yumurta","Yoğurt"]],["Yemek & Mutfak",1,"TARATOR",["Ceviz","Sarımsak","Yoğurt","Ekmek içi","Meze"]],["Yemek & Mutfak",1,"HUMUS",["Nohut","Tahin","Kimyon","Limon","Meze"]],["Yemek & Mutfak",1,"CACIK",["Salatalık","Yoğurt","Nane","Sarımsak","Soğuk"]],["Yemek & Mutfak",1,"PİYAZ",["Fasulye","Soğan","Tahin","Yumurta","Salata"]],["Yemek & Mutfak",1,"AYRAN",["Yoğurt","Su","Tuz","Köpük","İçecek"]],["Yemek & Mutfak",1,"ŞALGAM",["Adana","Mor","Acı","Kebap","Havuç"]],["Yemek & Mutfak",1,"BOZA",["Kış","Leblebi","Tarçın","Ekşi","Darı"]],["Yemek & Mutfak",1,"SALEP",["Kış","Tarçın","Süt","Orkide","Sıcak"]],["Yemek & Mutfak",1,"TURŞU",["Sirke","Tuz","Kavanoz","Lahana","Ekşi"]],["Yemek & Mutfak",2,"KOKOREÇ",["Bağırsak","Şiş","Ekmek arası","Kimyon","Gece"]],["Yemek & Mutfak",2,"TANTUNİ",["Mersin","Et","Lavaş","Limon","Sumak"]],["Yemek & Mutfak",2,"MİDYE DOLMA",["Pirinç","Limon","Kuş üzümü","Sahil","Kabuk"]],["Yemek & Mutfak",2,"SUŞİ",["Japon","Çiğ balık","Pirinç","Yosun","Wasabi"]],["Yemek & Mutfak",2,"RAMEN",["Japon","Çorba","Erişte","Yumurta","Çubuk"]],["Yemek & Mutfak",2,"TACOS",["Meksika","Tortilla","Acı","Mısır","Katlamak"]],["Yemek & Mutfak",2,"LAZANYA",["İtalya","Katman","Beşamel","Kıyma","Fırın"]],["Yemek & Mutfak",3,"RİSOTTO",["İtalya","Pirinç","Krema","Karıştırmak","Mantar"]],["Yemek & Mutfak",2,"TİRAMİSU",["İtalya","Mascarpone","Kahve","Kakao","Kedi dili"]],["Yemek & Mutfak",3,"PAVLOVA",["Beze","Çilek","Krema","Tatlı","Balerin"]],["Yemek & Mutfak",2,"MAKARON",["Fransa","Renkli","Badem","Krema","Yuvarlak"]],["Yemek & Mutfak",2,"KRUVASAN",["Fransa","Hilal","Tereyağı","Kat","Kahvaltı"]],["Yemek & Mutfak",2,"WAFFLE",["Hamur","Kareli","Çikolata","Meyve","Tatlı"]],["Yemek & Mutfak",3,"FONDÜ",["Erime","Peynir","Çikolata","Çubuk","İsviçre"]],["Yemek & Mutfak",3,"PAELLA",["İspanya","Pirinç","Safran","Deniz ürünü","Tava"]],["Yemek & Mutfak",2,"FALAFEL",["Nohut","Kızartma","Top","Orta Doğu","Lavaş"]],["Yemek & Mutfak",3,"GUACAMOLE",["Avokado","Meksika","Ezme","Limon","Cips"]],["Yemek & Mutfak",2,"WASABİ",["Yeşil","Acı","Japon","Suşi","Turp"]],["Yemek & Mutfak",3,"SAFRAN",["En pahalı","Baharat","Sarı","Çiçek","Kırmızı"]],["Yemek & Mutfak",3,"ZERDEÇAL",["Sarı","Köri","Baharat","Hindistan","Kök"]],["Yemek & Mutfak",2,"TAHİN",["Susam","Pekmez","Ezme","Humus","Kahvaltı"]],["Yemek & Mutfak",2,"ZEYTİNYAĞI",["Ege","Sızma","Soğuk sıkım","Salata","Sağlıklı"]],["Yemek & Mutfak",2,"MAYONEZ",["Yumurta","Yağ","Beyaz","Sos","Ketçap"]],["Yemek & Mutfak",2,"HARDAL",["Sarı","Sosis","Sos","Keskin","Tohum"]],["Yemek & Mutfak",3,"PESTO",["Fesleğen","Çam fıstığı","Yeşil","Sos","İtalya"]],["Yemek & Mutfak",3,"KARAMELİZE",["Şeker","Soğan","Kahverengi","Kısık ateş","Tatlı"]],["Yemek & Mutfak",3,"MARİNE",["Soslamak","Dinlendirmek","Et","Yumuşak","Dolap"]],["Yemek & Mutfak",3,"BENMARİ",["Su buharı","Çikolata","Eritmek","Kase","Isı"]],["Yemek & Mutfak",3,"JÜLYEN",["İnce uzun","Doğramak","Şerit","Sebze","Bıçak"]],["Yemek & Mutfak",2,"SOTE",["Yüksek ateş","Tava","Çevirmek","Kızgın","Sebze"]],["Yemek & Mutfak",2,"MAYA",["Kabarmak","Hamur","Ekmek","Bekletmek","Mantar"]],["Yemek & Mutfak",3,"GLUTEN",["Buğday","Çölyak","Un","Protein","Diyet"]],["Yemek & Mutfak",2,"VEGAN",["Hayvansal","Süt yok","Et yok","Yumurta yok","Beslenme"]],["Yemek & Mutfak",2,"GURME",["Lezzet","Tadım","Damak","Yemek","Uzman"]],["Yemek & Mutfak",3,"MICHELIN YILDIZI",["Restoran","Şef","Lastik","Ödül","Lüks"]],["Yemek & Mutfak",2,"BARİSTA",["Kahve","Espresso","Latte art","Kafe","Süt köpüğü"]],["Yemek & Mutfak",3,"SOMELYE",["Şarap","Tadım","Restoran","Mahzen","Uzman"]],["Yemek & Mutfak",2,"BLENDER",["Karıştırmak","Smoothie","Bıçak","Mutfak","Püre"]],["Spor & Oyun",1,"FUTBOL",["Top","Gol","Kaleci","Saha","Maç"]],["Spor & Oyun",1,"BASKETBOL",["Pota","Smaç","Üçlük","Top","Parke"]],["Spor & Oyun",1,"VOLEYBOL",["File","Smaç","Servis","Blok","Set"]],["Spor & Oyun",1,"TENİS",["Raket","File","Kort","Sarı top","Servis"]],["Spor & Oyun",1,"YÜZME",["Havuz","Kulaç","Gözlük","Bone","Serbest"]],["Spor & Oyun",1,"BOKS",["Eldiven","Ring","Raund","Nakavt","Yumruk"]],["Spor & Oyun",1,"SATRANÇ",["Şah","Mat","Vezir","Piyon","Tahta"]],["Spor & Oyun",1,"MARATON",["Koşu","42 km","Atlet","Bitiş","Dayanıklılık"]],["Spor & Oyun",1,"KAYAK",["Kar","Dağ","Teleferik","Baton","Kış"]],["Spor & Oyun",1,"BİSİKLET",["Pedal","Tekerlek","Kask","Zincir","Sürmek"]],["Spor & Oyun",2,"OFSAYT",["Futbol","Defans","Bayrak","Çizgi","Pas"]],["Spor & Oyun",2,"PENALTI",["11 metre","Beyaz nokta","Kaleci","Faul","Vuruş"]],["Spor & Oyun",2,"KORNER",["Köşe","Bayrak","Futbol","Orta","Kafa"]],["Spor & Oyun",3,"HAT-TRICK",["Üç gol","Bir maç","Aynı oyuncu","Top","Futbol"]],["Spor & Oyun",3,"RÖVEŞATA",["Ters makas","Havada","Sırt üstü","Gol","Futbol"]],["Spor & Oyun",2,"DERBİ",["Ezeli rakip","Aynı şehir","Maç","Taraftar","Stadyum"]],["Spor & Oyun",2,"VAR",["Video hakem","Ekran","Monitör","İnceleme","Karar"]],["Spor & Oyun",3,"TIE-BREAK",["Tenis","6-6","Uzatma","Sayı","Set"]],["Spor & Oyun",3,"GRAND SLAM",["Wimbledon","Roland Garros","Dört büyük","Tenis","Turnuva"]],["Spor & Oyun",3,"ESKRİM",["Kılıç","Maske","Beyaz","Dokunmak","Skor"]],["Spor & Oyun",3,"TRİATLON",["Yüzme","Bisiklet","Koşu","Üç branş","Demir adam"]],["Spor & Oyun",3,"CURLING",["Buz","Süpürge","Taş","Kaydırmak","Hedef"]],["Spor & Oyun",2,"GOLF",["Çukur","Sopa","Yeşil","Caddie","Küçük top"]],["Spor & Oyun",2,"BEYZBOL",["Sopa","Eldiven","Home run","ABD","Atıcı"]],["Spor & Oyun",2,"RAGBİ",["Yumurta top","Omuz","Kask yok","İngiltere","Touchdown"]],["Spor & Oyun",2,"BUZ HOKEYİ",["Paten","Pak","Sopa","Kaleci","Kavga"]],["Spor & Oyun",2,"BOWLİNG",["Lobut","Top","Strike","Şerit","Üç delik"]],["Spor & Oyun",2,"BİLARDO",["Istaka","Çuha","Delik","Top","Tebeşir"]],["Spor & Oyun",2,"DART",["Tahta","Ok","Bullseye","Merkez","Atmak"]],["Spor & Oyun",2,"OKÇULUK",["Yay","Ok","Hedef","Kiriş","On iki"]],["Spor & Oyun",2,"GÜREŞ",["Yağlı","Kırkpınar","Kıspet","Minder","Tuş"]],["Spor & Oyun",2,"JUDO",["Kuşak","Japon","Kimono","Tatami","Fırlatmak"]],["Spor & Oyun",2,"KARATE",["Siyah kuşak","Tekme","Kata","Dojo","Japon"]],["Spor & Oyun",2,"TAEKWONDO",["Kore","Tekme","Kask","Olimpiyat","Dövüş"]],["Spor & Oyun",2,"HALTER",["Ağırlık","Bar","Koparma","Silkme","Plaka"]],["Spor & Oyun",2,"CİMNASTİK",["Barfiks","Denge aleti","Halka","Esneklik","Atlama"]],["Spor & Oyun",2,"FORMULA 1",["Pit stop","Lastik","Pilot","Pist","Tur"]],["Spor & Oyun",3,"POLE POZİSYONU",["İlk sıra","Sıralama","Başlangıç","Yarış","En hızlı"]],["Spor & Oyun",2,"RALLİ",["Toprak","Co-pilot","Etap","Otomobil","Yarış"]],["Spor & Oyun",2,"SÖRF",["Dalga","Tahta","Okyanus","Denge","Kıyı"]],["Spor & Oyun",2,"SNOWBOARD",["Kar","Tek tahta","Kayak","Bağlama","Atlama"]],["Spor & Oyun",2,"YAMAÇ PARAŞÜTÜ",["Gökyüzü","Kanat","Rüzgar","Babadağ","Atlamak"]],["Spor & Oyun",2,"PİLATES",["Mat","Top","Esneklik","Egzersiz","Core"]],["Spor & Oyun",2,"YOGA",["Nefes","Esnek","Meditasyon","Poz","Hindistan"]],["Spor & Oyun",2,"CROSSFIT",["Ağırlık","Yüksek tempo","Halat","İstasyon","Antrenman"]],["Spor & Oyun",3,"DOPİNG",["Yasaklı","İlaç","Test","Ceza","Performans"]],["Spor & Oyun",2,"TAVLA",["Zar","Pul","Kapı","Mars","Düşeş"]],["Spor & Oyun",2,"OKEY",["Istaka","Taş","Gösterge","Çift","Dört kişi"]],["Spor & Oyun",2,"DAMA",["Siyah beyaz","Çapraz","Atlamak","Taş","Tahta"]],["Spor & Oyun",2,"MONOPOLY",["Emlak","Zar","Otel","İflas","Hapis"]],["Spor & Oyun",2,"JENGA",["Ahşap","Kule","Çekmek","Devirmek","Denge"]],["Spor & Oyun",2,"SCRABBLE",["Harf","Kelime","Tahta","Puan","Çarpan"]],["Spor & Oyun",2,"UNO",["Renkli","Ters yön","Kart","Pas","Dört çek"]],["Spor & Oyun",2,"POKER",["Blöf","Floş","Fiş","Kart","Texas"]],["Spor & Oyun",2,"DOMİNO",["Taş","Nokta","Düşürmek","Zincir","Sıralı"]],["Spor & Oyun",2,"MİNECRAFT",["Blok","Küp","Creeper","Kazma","İnşa"]],["Spor & Oyun",3,"SPEEDRUN",["En hızlı","Bitirmek","Süre","Rekor","Oyun"]],["Spor & Oyun",3,"NPC",["Yapay karakter","Görev","Bilgisayar","Oyuncu değil","Diyalog"]],["Spor & Oyun",2,"BOSS",["Bölüm sonu","Canavar","Güçlü","Can barı","Yenmek"]],["Spor & Oyun",3,"EASTER EGG",["Gizli mesaj","Sürpriz","Oyun","Film","Bulmak"]],["Spor & Oyun",2,"ESPOR",["Turnuva","Bilgisayar","Oyuncu","Takım","Arena"]],["Spor & Oyun",1,"SAKLAMBAÇ",["Sobe","Saymak","Göz yumma","Bulmak","Saklanmak"]],["Spor & Oyun",2,"KÖREBE",["Göz bağlı","Dokunmak","Tahmin","Çocuk","Ebe"]],["Spor & Oyun",2,"YAKARTOP",["Ortada","Vurmak","Can","Atmak","Kaçmak"]],["Spor & Oyun",2,"İP ATLAMA",["Çevirmek","Zıplamak","Kondisyon","Boks","Çocuk"]],["Spor & Oyun",3,"AVERAJ",["Gol farkı","Eşit puan","Lig","Sıralama","Futbol"]],["Spor & Oyun",2,"ŞAMPİYONLAR LİGİ",["UEFA","Kupa","Marş","Avrupa","Final"]],["Spor & Oyun",2,"OLİMPİYAT MEŞALESİ",["Ateş","Yunanistan","Açılış","Dört yıl","Halka"]],["Spor & Oyun",2,"KIRMIZI KART",["İhraç","Faul","Hakem","Dışarı","Ceza"]],["Spor & Oyun",3,"FAIR PLAY",["Centilmenlik","Dürüst","Saygı","Sportmen","Kural"]],["Ekonomi & Hukuk",2,"ENFLASYON",["Fiyat artışı","Alım gücü","Para","Hayat pahalılığı","Faiz"]],["Ekonomi & Hukuk",3,"DEFLASYON",["Fiyat düşüşü","Durgunluk","Ters","Enflasyon","Para"]],["Ekonomi & Hukuk",3,"RESESYON",["Ekonomik daralma","İki çeyrek","Kriz","İşsizlik","Küçülme"]],["Ekonomi & Hukuk",2,"BORSA",["Hisse senedi","Endeks","Boğa","Ayı","Yatırım"]],["Ekonomi & Hukuk",2,"KRİPTO PARA",["Bitcoin","Blok zincir","Cüzdan","Sanal","Madencilik"]],["Ekonomi & Hukuk",2,"FAİZ",["Banka","Kredi","Mevduat","Oran","Merkez"]],["Ekonomi & Hukuk",3,"İPOTEK",["Ev","Teminat","Banka","Kredi","Tapu"]],["Ekonomi & Hukuk",3,"TEMETTÜ",["Kar payı","Hisse","Şirket","Ortak","Dağıtım"]],["Ekonomi & Hukuk",2,"İFLAS",["Batmak","Borç","Şirket","Ödeyememek","Konkordato"]],["Ekonomi & Hukuk",3,"MONOPOL",["Tekel","Rekabet yok","Tek satıcı","Piyasa","Fiyat"]],["Ekonomi & Hukuk",3,"OLİGOPOL",["Az sayıda","Firma","Hakim","Piyasa","Rekabet"]],["Ekonomi & Hukuk",3,"AMBARGO",["Yasak","Ticaret","Ülke","Yaptırım","İthalat"]],["Ekonomi & Hukuk",2,"İTHALAT",["Dış alım","Yurtdışı","İhracat","Gümrük","Ürün"]],["Ekonomi & Hukuk",2,"İHRACAT",["Dış satım","Yurtdışı","Döviz","İthalat","Ülke"]],["Ekonomi & Hukuk",2,"BÜTÇE",["Gelir","Gider","Plan","Aylık","Devlet"]],["Ekonomi & Hukuk",2,"VERGİ",["Devlet","KDV","Gelir","Beyanname","Ödemek"]],["Ekonomi & Hukuk",2,"FATURA",["Fiş","Alışveriş","Belge","Ödeme","Tutar"]],["Ekonomi & Hukuk",2,"TAKSİT",["Aylık","Bölmek","Kredi kartı","Ödeme","Vade"]],["Ekonomi & Hukuk",2,"KİRACI",["Ev sahibi","Aylık","Sözleşme","Depozito","Oturmak"]],["Ekonomi & Hukuk",2,"TAPU",["Mülkiyet","Ev","Arsa","Kadastro","Belge"]],["Ekonomi & Hukuk",2,"NOTER",["Onay","İmza","Belge","Mühür","Resmi"]],["Ekonomi & Hukuk",3,"VEKALET",["Yetki","Başkası adına","Avukat","İmza","Noter"]],["Ekonomi & Hukuk",3,"TELİF HAKKI",["Eser","İzin","Kopya","Yazar","Müzik"]],["Ekonomi & Hukuk",3,"PATENT",["İcat","Buluş","Tescil","Koruma","Sahip"]],["Ekonomi & Hukuk",2,"MARKA",["Logo","İsim","Tescil","Ticari","Şirket"]],["Ekonomi & Hukuk",3,"FRANCHISE",["Bayilik","Şube","İsim hakkı","Zincir","Fast food"]],["Ekonomi & Hukuk",2,"GİRİŞİMCİ",["Start-up","İş kurmak","Risk","Fikir","Yatırımcı"]],["Ekonomi & Hukuk",3,"MELEK YATIRIMCI",["Sermaye","Yeni şirket","Hisse","Destek","Start-up"]],["Ekonomi & Hukuk",2,"SENDİKA",["İşçi","Hak","Toplu sözleşme","Grev","Temsil"]],["Ekonomi & Hukuk",2,"GREV",["İş bırakmak","Protesto","Sendika","Maaş","Fabrika"]],["Ekonomi & Hukuk",2,"BOYKOT",["Almamak","Protesto","Marka","Tepki","Tüketici"]],["Ekonomi & Hukuk",2,"ANAYASA",["Temel yasa","Devlet","Hak","Madde","Mahkeme"]],["Ekonomi & Hukuk",3,"REFERANDUM",["Halk oylaması","Evet","Hayır","Sandık","Karar"]],["Ekonomi & Hukuk",2,"DEMOKRASİ",["Seçim","Oy","Halk","Özgürlük","Sandık"]],["Ekonomi & Hukuk",3,"DİPLOMASİ",["Büyükelçi","Müzakere","Barış","Ülke","Savaş"]],["Ekonomi & Hukuk",3,"BÜROKRASİ",["Evrak","Kırtasiye","İmza","Kurum","Yavaş"]],["Ekonomi & Hukuk",3,"KOALİSYON",["İttifak","Parti","Hükümet","Birlikte","Meclis"]],["Ekonomi & Hukuk",3,"VETO",["Reddetmek","İmza","Durdurmak","Yetki","Başkan"]],["Ekonomi & Hukuk",2,"MAHKEME",["Hakim","Savcı","Dava","Avukat","Duruşma"]],["Ekonomi & Hukuk",2,"MÜEBBET",["Ömür boyu","Hapis","Ağır","Ceza","Özgürlük"]],["Ekonomi & Hukuk",3,"KEFALET",["Para","Serbest","Tutuklu","Teminat","Mahkeme"]],["Ekonomi & Hukuk",2,"TANIK",["Şahit","Görmek","Yemin","Mahkeme","İfade"]],["Ekonomi & Hukuk",2,"DELİL",["Kanıt","Parmak izi","Suç","Soruşturma","Belge"]],["Ekonomi & Hukuk",3,"ALİBİ",["Başka yerde","Kanıt","Suç anı","Şüpheli","Polisiye"]],["Ekonomi & Hukuk",2,"SUÇÜSTÜ",["Yakalamak","Tam anı","Polis","Elde","Delil"]],["Ekonomi & Hukuk",3,"ZAMANAŞIMI",["Süre dolması","Dava","Eski","Düşmek","Ceza"]],["Ekonomi & Hukuk",3,"İHTARNAME",["Resmi uyarı","Noter","Yazı","Borç","Süre"]],["Ekonomi & Hukuk",2,"MİRAS",["Vefat","Mal","Çocuk","Vasiyet","Paylaşım"]],["Ekonomi & Hukuk",2,"VASİYETNAME",["Ölüm öncesi","Yazılı","İstek","Miras","Noter"]],["Ekonomi & Hukuk",2,"SİGORTA",["Kasko","Poliçe","Hasar","Prim","Güvence"]],["Ekonomi & Hukuk",2,"GARANTİ",["Belge","Bozulma","Fiş","Süre","Tamir"]],["Ekonomi & Hukuk",3,"İHALE",["Teklif","En ucuz","Kamu","Kazanan","Zarf"]],["Ekonomi & Hukuk",3,"KARABORSA",["Gizli satış","Yüksek fiyat","Bilet","Yasa dışı","Kıtlık"]],["Ekonomi & Hukuk",3,"KARA PARA",["Aklama","Yasa dışı","Vergi","Suç","Gizli"]],["Ekonomi & Hukuk",3,"SANSÜR",["Yasaklamak","Kesmek","Gizlemek","Basın","Özgürlük"]],["Ekonomi & Hukuk",3,"PROPAGANDA",["Tek taraflı","İkna","Afiş","Yayın","Siyaset"]],["Ekonomi & Hukuk",2,"NÜFUS SAYIMI",["İnsan","Kişi","İstatistik","TÜİK","Ülke"]],["Ekonomi & Hukuk",2,"GÖÇMEN",["Başka ülke","Taşınmak","Sınır","Mülteci","Yaşamak"]],["Ekonomi & Hukuk",2,"STK",["Dernek","Vakıf","Gönüllü","Bağış","Sivil toplum"]],["Ekonomi & Hukuk",2,"KOTA",["Sınır","Limit","Sayı","Dolmak","İzin"]],["Doğa & Uzay",1,"DENİZ",["Su","Dalga","Plaj","Yüzmek","Kum"]],["Doğa & Uzay",1,"KEDİ",["Miyav","Tüy","Pati","Evcil","Süt"]],["Doğa & Uzay",1,"KÖPEK",["Hav","Tasma","Kemik","Sadık","Kulübe"]],["Doğa & Uzay",1,"GÜNEŞ",["Sıcak","Sarı","Gökyüzü","Işık","Yaz"]],["Doğa & Uzay",1,"KAR",["Beyaz","Kış","Soğuk","Kardan adam","Eldiven"]],["Doğa & Uzay",1,"GÖKKUŞAĞI",["Yağmur","Güneş","Renk","Gökyüzü","Yedi"]],["Doğa & Uzay",1,"VOLKAN",["Lav","Patlama","Dağ","Magma","Kül"]],["Doğa & Uzay",1,"DEPREM",["Sarsıntı","Fay","Richter","Bina","Yer"]],["Doğa & Uzay",1,"ASTRONOT",["Uzay","Ay","Roket","Kask","Yerçekimi"]],["Doğa & Uzay",1,"FOSİL",["Dinozor","Taş","Kazı","Eski","Müze"]],["Doğa & Uzay",3,"KARA DELİK",["Çekim","Işık","Olay ufku","Uzay","Yutmak"]],["Doğa & Uzay",3,"SÜPERNOVA",["Yıldız","Patlama","Parlak","Ölüm","Galaksi"]],["Doğa & Uzay",2,"SAMANYOLU",["Galaksi","Güneş","Yıldız","Spiral","Bizim"]],["Doğa & Uzay",3,"KUYRUKLU YILDIZ",["Halley","Buz","İz","Yörünge","Uzay"]],["Doğa & Uzay",2,"TUTULMA",["Ay","Güneş","Gölge","Karanlık","Hiza"]],["Doğa & Uzay",3,"AURORA",["Kuzey ışıkları","Yeşil","Gökyüzü","Kutup","Güneş"]],["Doğa & Uzay",2,"SATÜRN",["Halka","Gezegen","Gaz","Güneş","Titan"]],["Doğa & Uzay",2,"JÜPİTER",["En büyük","Gezegen","Kırmızı leke","Gaz","Fırtına"]],["Doğa & Uzay",2,"MARS",["Kızıl","Gezegen","Rover","Elon Musk","Komşu"]],["Doğa & Uzay",2,"VENÜS",["Çoban yıldızı","Sıcak","Gezegen","Parlak","Sera"]],["Doğa & Uzay",3,"IŞIK YILI",["Mesafe","Uzay","Hız","Zaman değil","Yıldız"]],["Doğa & Uzay",2,"TSUNAMİ",["Dev dalga","Deprem","Okyanus","Japonya","Kıyı"]],["Doğa & Uzay",2,"KASIRGA",["Hortum","Rüzgar","Okyanus","Fırtına","Göz"]],["Doğa & Uzay",2,"ÇIĞ",["Kar","Dağ","Düşmek","Ses","Yamaç"]],["Doğa & Uzay",3,"HEYELAN",["Toprak kayması","Yağmur","Eğim","Yol","Çamur"]],["Doğa & Uzay",3,"MERCAN RESİFİ",["Okyanus","Renkli","Balık","Avustralya","İskelet"]],["Doğa & Uzay",2,"BUZUL",["Kutup","Donmak","Eriyik","Küresel ısınma","Dağ"]],["Doğa & Uzay",3,"EKOSİSTEM",["Denge","Canlı","Besin zinciri","Doğa","Çevre"]],["Doğa & Uzay",2,"BUKALEMUN",["Renk değiştirme","Kertenkele","Dil","Kamuflaj","Göz"]],["Doğa & Uzay",2,"AHTAPOT",["Sekiz kol","Mürekkep","Deniz","Vantuz","Üç kalp"]],["Doğa & Uzay",3,"ORNİTORENK",["Gaga","Yumurta","Memeli","Avustralya","Kunduz"]],["Doğa & Uzay",2,"KOALA",["Okaliptüs","Avustralya","Uyumak","Ağaç","Kese"]],["Doğa & Uzay",2,"KANGURU",["Kese","Zıplamak","Avustralya","Kuyruk","Boks"]],["Doğa & Uzay",2,"PANDA",["Bambu","Çin","Siyah beyaz","Ayı","Tembel"]],["Doğa & Uzay",3,"TEMBEL HAYVAN",["Yavaş","Sloth","Ağaç","Asılı","Uyumak"]],["Doğa & Uzay",2,"FLAMİNGO",["Pembe","Tek ayak","Uzun bacak","Göl","Kuş"]],["Doğa & Uzay",2,"TAVUS KUŞU",["Tüy","Renkli","Açmak","Yelpaze","Erkek"]],["Doğa & Uzay",2,"BAYKUŞ",["Gece","Bilge","Kafa çevirmek","Ötmek","Göz"]],["Doğa & Uzay",2,"AĞAÇKAKAN",["Gaga","Gövde","Vurmak","Delik","Ses"]],["Doğa & Uzay",3,"SİNEKKUŞU",["En küçük","Kanat","Havada asılı","Nektar","Hızlı"]],["Doğa & Uzay",2,"YARASA",["Gece","Mağara","Ekolokasyon","Ters","Memeli"]],["Doğa & Uzay",2,"YUNUS",["Zeki","Memeli","Okyanus","Gösteri","Islık"]],["Doğa & Uzay",2,"BALİNA",["En büyük","Memeli","Su fışkırtmak","Mavi","Okyanus"]],["Doğa & Uzay",2,"DENİZATI",["Erkek doğum","Kıvrık kuyruk","Küçük","Yüzmek","At"]],["Doğa & Uzay",2,"DENİZANASI",["Şeffaf","Dokunaç","Yakmak","Yüzmek","Beyin yok"]],["Doğa & Uzay",2,"KÖPEKBALIĞI",["Yüzgeç","Diş","Jaws","Kan","Okyanus"]],["Doğa & Uzay",2,"PİRANA",["Amazon","Diş","Etçil","Sürü","Küçük"]],["Doğa & Uzay",2,"TİMSAH",["Çene","Gözyaşı","Nehir","Sürüngen","Pul"]],["Doğa & Uzay",3,"KOMODO EJDERİ",["Kertenkele","Endonezya","Zehirli","Dev","Dil"]],["Doğa & Uzay",2,"ÇİTA",["En hızlı","Benekli","Savana","Koşmak","Kedi"]],["Doğa & Uzay",2,"ZÜRAFA",["Uzun boyun","Yaprak","Benekli","Afrika","Yüksek"]],["Doğa & Uzay",2,"SU AYGIRI",["Nehir","Ağır","Ağız","Hipopotam","Afrika"]],["Doğa & Uzay",2,"GERGEDAN",["Boynuz","Kalın deri","Afrika","Gri","Nesli tükenen"]],["Doğa & Uzay",2,"KİRPİ",["Diken","Top olmak","Savunma","Orman","Sivri"]],["Doğa & Uzay",2,"KUNDUZ",["Baraj","Ağaç kemirmek","Kuyruk","Nehir","Diş"]],["Doğa & Uzay",2,"KARINCA",["Koloni","Çalışkan","Küçük","Ağırlık","Yuva"]],["Doğa & Uzay",3,"PEYGAMBER DEVESİ",["Böcek","Yeşil","Dua","Av","Ön ayak"]],["Doğa & Uzay",2,"ATEŞ BÖCEĞİ",["Işık","Gece","Parlamak","Kuyruk","Yaz"]],["Doğa & Uzay",2,"KELEBEK",["Tırtıl","Koza","Kanat","Renkli","Metamorfoz"]],["Doğa & Uzay",2,"ÖRÜMCEK",["Sekiz bacak","Ağ","Böcek","Tuzak","İpek"]],["Doğa & Uzay",2,"AKREP",["Zehirli","Kuyruk","Kıskaç","Burç","Çöl"]],["Doğa & Uzay",1,"KAKTÜS",["Çöl","Diken","Su tutmak","Saksı","Yeşil"]],["Doğa & Uzay",3,"SEKOYA",["En uzun ağaç","Kaliforniya","Dev","Gövde","Orman"]],["Doğa & Uzay",2,"BAMBU",["Panda","Hızlı büyümek","Yeşil","Çubuk","Asya"]],["Doğa & Uzay",2,"AYÇİÇEĞİ",["Sarı","Güneş","Çekirdek","Yağ","Trakya"]],["Doğa & Uzay",2,"LAVANTA",["Mor","Koku","Isparta","Yağ","Tarla"]],["Doğa & Uzay",2,"NİLÜFER",["Göl","Yaprak","Yüzmek","Kurbağa","Çiçek"]],["Doğa & Uzay",3,"MİMOZA",["Küstüm otu","Dokunmak","Kapanmak","Yaprak","Çiçek"]],["Doğa & Uzay",2,"BUHARLAŞMA",["Sıvı","Gaz","Isı","Kaynamak","Döngü"]],["Doğa & Uzay",2,"PUSULA",["Kuzey","Yön","İğne","Harita","Doğu"]],["Yaşam & Ev",1,"BUZDOLABI",["Soğuk","Mutfak","Buz","Yiyecek","Kapak"]],["Yaşam & Ev",1,"FIRIN",["Pişirmek","Sıcak","Kek","Tepsi","Mutfak"]],["Yaşam & Ev",1,"ÜTÜ",["Kırışık","Buhar","Gömlek","Sıcak","Masa"]],["Yaşam & Ev",1,"HALI",["Zemin","Desen","Süpürge","Dokuma","Oda"]],["Yaşam & Ev",1,"YASTIK",["Uyku","Yatak","Kılıf","Baş","Yumuşak"]],["Yaşam & Ev",1,"PERDE",["Pencere","Güneşlik","Tül","Kapatmak","Oda"]],["Yaşam & Ev",1,"ANAHTAR",["Kapı","Kilit","Çilingir","Açmak","Demir"]],["Yaşam & Ev",1,"MERDİVEN",["Basamak","Kat","Çıkmak","İnmek","Asansör"]],["Yaşam & Ev",1,"ASANSÖR",["Kat","Düğme","Bina","Çıkmak","Halat"]],["Yaşam & Ev",1,"SÜPÜRGE",["Toz","Elektrikli","Temizlik","Halı","Hortum"]],["Yaşam & Ev",1,"AYNA",["Yansıma","Cam","Bakmak","Yüz","Banyo"]],["Yaşam & Ev",1,"SAAT",["Zaman","Kol","Dakika","Tik tak","Akrep"]],["Yaşam & Ev",1,"ŞEMSİYE",["Yağmur","Islanmak","Açmak","Hava","Damla"]],["Yaşam & Ev",1,"GÖZLÜK",["Görmek","Çerçeve","Cam","Miyop","Güneş"]],["Yaşam & Ev",1,"CÜZDAN",["Para","Kart","Cep","Kimlik","Deri"]],["Yaşam & Ev",1,"BAVUL",["Tatil","Eşya","Tekerlek","Kıyafet","Seyahat"]],["Yaşam & Ev",1,"TAKVİM",["Gün","Ay","Yıl","Tarih","Duvar"]],["Yaşam & Ev",1,"MUM",["Ateş","Doğum günü","Işık","Erimek","Fitil"]],["Yaşam & Ev",1,"PARFÜM",["Koku","Şişe","Sıkmak","Çiçek","Esans"]],["Yaşam & Ev",1,"ŞOFBEN",["Sıcak su","Banyo","Duş","Doğalgaz","Elektrik"]],["Yaşam & Ev",1,"ASMA KİLİT",["Demir","Anahtar","Güvenlik","Kapı","Zincir"]],["Yaşam & Ev",1,"YÜZÜK",["Parmak","Evlilik","Altın","Tektaş","Takı"]],["Yaşam & Ev",1,"DOKTOR",["Hastane","Stetoskop","İlaç","Hasta","Muayene"]],["Yaşam & Ev",1,"ÖĞRETMEN",["Okul","Tahta","Ders","Öğrenci","Sınıf"]],["Yaşam & Ev",1,"TERMOS",["Sıcak","Soğuk","Çay","Piknik","Koruma"]],["Yaşam & Ev",1,"MATKAP",["Duvar","Delik","Vidalama","Komşu","Ses"]],["Yaşam & Ev",1,"ÇEKİÇ",["Çivi","Çakmak","Alet","Vurmak","Sap"]],["Yaşam & Ev",1,"TORNAVİDA",["Uç","Yıldız","Düz","Sıkmak","Alet"]],["Yaşam & Ev",1,"MAKAS",["Kesmek","Kağıt","İki ağız","Kumaş","Parmak"]],["Yaşam & Ev",1,"ZIMBA",["Kağıt","Tel","Birleştirmek","Ofis","Masa"]],["Yaşam & Ev",1,"ATAÇ",["Kağıt","Tutturmak","Metal","Küçük","Ofis"]],["Yaşam & Ev",3,"PERGEL",["Daire","Çember","Çizmek","İğne","Geometri"]],["Yaşam & Ev",1,"FOSFORLU KALEM",["Sarı","Vurgulamak","Altını çizmek","Ders","İşaretleme"]],["Yaşam & Ev",1,"POST-IT",["Yapışkan","Not","Sarı","Hatırlatma","Kare"]],["Yaşam & Ev",1,"KUMBARA",["Para","Biriktirmek","Bozuk","Domuz","Kırmak"]],["Yaşam & Ev",1,"TARTI",["Kilo","Banyo","Ağırlık","Ölçmek","Diyet"]],["Yaşam & Ev",1,"TERMOMETRE",["Ateş","Derece","Cıva","Sıcaklık","Hasta"]],["Yaşam & Ev",3,"DÜDÜKLÜ TENCERE",["Buhar","Basınç","Hızlı","Nohut","Kilit"]],["Yaşam & Ev",1,"SÜZGEÇ",["Makarna","Su","Delik","Süzmek","Mutfak"]],["Yaşam & Ev",1,"RENDE",["Peynir","Havuç","Keskin","Delik","Sürtmek"]],["Yaşam & Ev",1,"OKLAVA",["Yufka","Hamur","Açmak","Ahşap","İnce"]],["Yaşam & Ev",1,"MAŞA",["Mangal","Buz","Köz","Tutmak","Saç"]],["Yaşam & Ev",3,"TIRBUŞON",["Mantar","Şişe","Açmak","Burgulu","Şarap"]],["Yaşam & Ev",1,"KÜRDAN",["Diş","Tahta","İnce","Yemek sonrası","Sivri"]],["Yaşam & Ev",1,"NAZAR BONCUĞU",["Mavi","Göz","Kıskançlık","Cam","İnanç"]],["Yaşam & Ev",1,"HAMAK",["Ağaç","Asmak","Salıncak","Uyku","Bahçe"]],["Yaşam & Ev",1,"ŞÖMİNE",["Odun","Ateş","Baca","Salon","Kış"]],["Yaşam & Ev",1,"PANJUR",["Pencere","Güneş","Kapatmak","Dış","Ses"]],["Yaşam & Ev",3,"PARATONER",["Yıldırım","Çatı","Topraklama","Koruma","Metal"]],["Yaşam & Ev",3,"DEDEKTÖR",["Duman","Yangın","Metal","Alarm","Tavan"]],["Yaşam & Ev",1,"AVİZE",["Tavan","Lamba","Kristal","Aydınlatma","Asılı"]],["Yaşam & Ev",1,"ÇALAR SAAT",["Sabah","Zil","Uyanmak","Erteleme","Komodin"]],["Yaşam & Ev",2,"MİMAR",["Bina","Proje","Çizim","Tasarım","İnşaat"]],["Yaşam & Ev",3,"ARKEOLOG",["Kazı","Tarih","Fırça","Toprak","Antik"]],["Yaşam & Ev",3,"ASTRONOM",["Yıldız","Teleskop","Uzay","Gezegen","Gözlemevi"]],["Yaşam & Ev",2,"TERZİ",["Dikiş","Mezura","Kumaş","Paça","Makas"]],["Yaşam & Ev",2,"ÇİLİNGİR",["Anahtar","Kapıda kalmak","Kilit","Açmak","Demir"]],["Yaşam & Ev",2,"ECZACI",["İlaç","Reçete","Nöbet","Merhem","Eczane"]],["Yaşam & Ev",2,"DİŞ HEKİMİ",["Dolgu","Çürük","Kanal","Koltuk","Fırça"]],["Yaşam & Ev",2,"VETERİNER",["Hayvan","Kedi","Köpek","Klinik","Aşı"]],["Yaşam & Ev",2,"PİLOT",["Kokpit","Uçak","Kaptan","Hostes","Hava"]],["Yaşam & Ev",2,"İTFAİYECİ",["Yangın","Hortum","Merdiven","Siren","Su"]],["Yaşam & Ev",3,"HATTAT",["Güzel yazı","Kamış","Mürekkep","Osmanlı","Sanat"]],["Yaşam & Ev",2,"SAATÇİ",["Tamir","Pil","Dişli","Büyüteç","Kordon"]],["Yaşam & Ev",1,"KRAVAT",["Boyun","Takım elbise","Gömlek","Düğüm","Düğün"]],["Yaşam & Ev",2,"PAPYON",["Smokin","Kelebek","Boyun","Düğün","Kravat"]],["Yaşam & Ev",3,"KOL DÜĞMESİ",["Gömlek","Manşet","Şık","Aksesuar","Takım"]],["Yaşam & Ev",3,"TRENÇKOT",["Yağmurluk","Kuşak","Bej","Sonbahar","Palto"]],["Yaşam & Ev",2,"BERE",["Kış","Baş","Yün","Kulak","Örgü"]],["Yaşam & Ev",2,"BROŞ",["İğne","Yaka","Takı","Elbise","Süs"]],["Yaşam & Ev",1,"KOLYE",["Boyun","Zincir","Madalyon","Takı","Altın"]],["Yaşam & Ev",2,"BİLEKLİK",["Kol","Saat","Deri","Boncuk","Takı"]],["Yaşam & Ev",2,"ÇANTA",["Omuz","Sırt","Eşya","Fermuar","Taşımak"]],["Yaşam & Ev",2,"KAŞKOL",["Boyun","Atkı","Kış","Maç","Örgü"]],["Yaşam & Ev",2,"VALE",["Otopark","Restoran","Anahtar","Araba","Bahşiş"]]].map(([cat, diff, word, banned]) => ({ cat, diff, word, banned }));
 
 const CHAOS_RULES = [
   "Kaos: Sadece fısıldayarak anlat!",
-  "Kaos: Ellerini arkanda birleştir!",
-  "Kaos: Her cümleye 'Aslında...' ile başla!",
-  "Kaos: Göz teması kurmadan anlat!"
+  "Kaos: Ellerini arkanda birleştirerek anlat!",
+  "Kaos: Her cümleye 'Aslında...' diyerek başla!",
+  "Kaos: Takımına göz teması kurmadan anlat!",
+  "Kaos: Tek ayak üzerinde durarak anlat!",
+  "Kaos: Her doğru cevaptan önce 'Tamam!' de!",
+  "Kaos: Sadece soru cümleleriyle anlat!",
+  "Kaos: Kelimeleri hecelemeden, çok hızlı konuşarak anlat!",
+  "Kaos: Robot gibi tekdüze bir sesle anlat!",
+  "Kaos: Elini çenenin altından ayırmadan anlat!"
 ];
-const STORAGE_KEY = "tabu_custom_cards_v1";
+
+const DIFF_LABELS = { 1: "KOLAY", 2: "ORTA", 3: "ZOR" };
+const DIFF_OPTIONS = [
+  { key: "all", label: "Tümü" },
+  { key: "1", label: "Kolay" },
+  { key: "2", label: "Orta" },
+  { key: "3", label: "Zor" },
+  { key: "23", label: "Orta + Zor" }
+];
+
+const STORAGE_KEY = "tabu_custom_cards_v2";
 const HOME_URL = "../../index.html";
 let audioCtx = null;
-function tone(freq, ms) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(); o.type = "triangle"; o.frequency.value = freq; o.connect(audioCtx.destination); o.start(); setTimeout(() => o.stop(), ms); } catch (_) {} }
-function loadCustomCards() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) { return []; } }
-function saveCustomCard(card) { const list = loadCustomCards(); list.push(card); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
-let selectedCat = "Tümü", chaosEnabled = true, pool = [], idx = 0, active = 0, scores = [0, 0], names = ["Mor Takım", "Neon Takım"], milestones = [new Set(), new Set()], roundSec = 60, timeLeft = 60, passMax = 3, passLeft = 3, timerId = null, chaosFired = false;
+
+function tone(freq, ms) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    o.connect(audioCtx.destination);
+    o.start();
+    setTimeout(() => o.stop(), ms);
+  } catch (_) {}
+}
+
+function loadCustomCards() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(raw) ? raw.map(c => ({
+      cat: c.cat || "Özel",
+      diff: [1,2,3].includes(Number(c.diff)) ? Number(c.diff) : 2,
+      word: String(c.word || "").trim(),
+      banned: Array.isArray(c.banned) ? c.banned.slice(0, 5) : []
+    })).filter(c => c.word && c.banned.length) : [];
+  } catch (_) { return []; }
+}
+
+function saveCustomCard(card) {
+  const list = loadCustomCards();
+  list.push(card);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+let selectedCat = "Tümü";
+let selectedDiff = "all";
+let chaosEnabled = true;
+let pool = [];
+let idx = 0;
+let active = 0;
+let scores = [0, 0];
+let names = ["Mor Takım", "Neon Takım"];
+let milestones = [new Set(), new Set()];
+let roundSec = 60;
+let timeLeft = 60;
+let passMax = 3;
+let passLeft = 3;
+let timerId = null;
+let chaosFired = false;
+let roundActive = false;
+let roundStats = { ok: 0, tabu: 0, pass: 0 };
+
 function allCards() { return DECK.concat(loadCustomCards()); }
-function refreshMeta() { document.getElementById("deckMeta").textContent = allCards().length + " Kart · Temiz Deste"; }
-function toast(msg) { const el = document.getElementById("bonusToast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2000); }
-function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function filteredCards() {
+  return allCards().filter(c => {
+    const catOk = selectedCat === "Tümü" || c.cat === selectedCat;
+    const diffOk =
+      selectedDiff === "all" ||
+      (selectedDiff === "23" && (c.diff === 2 || c.diff === 3)) ||
+      String(c.diff) === selectedDiff;
+    return catOk && diffOk;
+  });
+}
+
+function refreshMeta() {
+  const total = allCards().length;
+  const fCount = filteredCards().length;
+  document.getElementById("deckMeta").textContent = `${total} Kart · Özgün Deste`;
+  const btn = document.getElementById("startBtn");
+  btn.textContent = fCount > 0 ? `Oyunu Başlat (${fCount} kart)` : "Seçime Uygun Kart Yok";
+  btn.disabled = fCount === 0;
+  btn.style.opacity = fCount === 0 ? "0.5" : "1";
+}
+
+function toast(msg) {
+  const el = document.getElementById("bonusToast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add("hidden"), 2000);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderDiffs() {
+  const wrap = document.getElementById("diffChips");
+  wrap.innerHTML = "";
+  DIFF_OPTIONS.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (opt.key === selectedDiff ? " active" : "");
+    btn.textContent = opt.label;
+    btn.addEventListener("click", () => {
+      selectedDiff = opt.key;
+      renderDiffs();
+      refreshMeta();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
 function renderCats() {
   const cats = ["Tümü", ...new Set(allCards().map(c => c.cat))];
-  const wrap = document.getElementById("catChips"); wrap.innerHTML = "";
-  cats.forEach(cat => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip" + (cat === selectedCat ? " active" : ""); btn.textContent = cat; btn.addEventListener("click", () => { selectedCat = cat; renderCats(); }); wrap.appendChild(btn); });
+  const wrap = document.getElementById("catChips");
+  wrap.innerHTML = "";
+  cats.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (cat === selectedCat ? " active" : "");
+    btn.textContent = cat;
+    btn.addEventListener("click", () => {
+      selectedCat = cat;
+      renderCats();
+      refreshMeta();
+    });
+    wrap.appendChild(btn);
+  });
 }
+
 function nextCard() {
-  if (idx >= pool.length) { const src = selectedCat === "Tümü" ? allCards() : allCards().filter(c => c.cat === selectedCat); pool = shuffle(src.length ? src : allCards()); idx = 0; }
+  if (idx >= pool.length) {
+    const src = filteredCards();
+    pool = shuffle(src.length ? src : allCards());
+    idx = 0;
+  }
   const c = pool[idx++];
-  document.getElementById("cardCat").textContent = c.cat; document.getElementById("cardWord").textContent = c.word;
-  const list = document.getElementById("cardBanned"); list.innerHTML = "";
-  c.banned.forEach(w => { const d = document.createElement("div"); d.className = "tabu-item"; d.textContent = w; list.appendChild(d); });
+  document.getElementById("cardCat").textContent = c.cat;
+  const badge = document.getElementById("cardDiff");
+  badge.textContent = DIFF_LABELS[c.diff] || "ORTA";
+  badge.className = "diff-badge diff-" + (DIFF_LABELS[c.diff] ? c.diff : 2);
+  document.getElementById("cardWord").textContent = c.word;
+  const list = document.getElementById("cardBanned");
+  list.innerHTML = "";
+  c.banned.forEach(w => {
+    const d = document.createElement("div");
+    d.className = "tabu-item";
+    d.textContent = w;
+    list.appendChild(d);
+  });
 }
+
 function renderHud() {
-  document.getElementById("nameA").textContent = names[0]; document.getElementById("nameB").textContent = names[1];
-  document.getElementById("scoreA").textContent = scores[0]; document.getElementById("scoreB").textContent = scores[1];
-  document.getElementById("cardA").classList.toggle("active", active === 0); document.getElementById("cardB").classList.toggle("active", active === 1);
-  document.getElementById("clockNum").textContent = timeLeft; document.getElementById("passNum").textContent = passLeft;
+  document.getElementById("nameA").textContent = names[0];
+  document.getElementById("nameB").textContent = names[1];
+  document.getElementById("scoreA").textContent = scores[0];
+  document.getElementById("scoreB").textContent = scores[1];
+  document.getElementById("cardA").classList.toggle("active", active === 0);
+  document.getElementById("cardB").classList.toggle("active", active === 1);
+  const clk = document.getElementById("clockNum");
+  clk.textContent = timeLeft;
+  clk.classList.toggle("low", timeLeft <= 10);
+  document.getElementById("passNum").textContent = passLeft;
 }
+
 function startRound() {
-  clearInterval(timerId); timeLeft = roundSec; passLeft = passMax; chaosFired = false;
-  document.getElementById("chaosBanner").classList.add("hidden"); renderHud(); nextCard();
+  clearInterval(timerId);
+  timeLeft = roundSec;
+  passLeft = passMax;
+  chaosFired = false;
+  roundActive = true;
+  roundStats = { ok: 0, tabu: 0, pass: 0 };
+  document.getElementById("chaosBanner").classList.add("hidden");
+  document.getElementById("betweenModal").classList.add("hidden");
+  renderHud();
+  nextCard();
   timerId = setInterval(() => {
-    timeLeft--; document.getElementById("clockNum").textContent = timeLeft;
+    timeLeft--;
+    renderHud();
     if (chaosEnabled && !chaosFired && timeLeft <= Math.floor(roundSec / 2) && timeLeft > 5) {
-      chaosFired = true; const b = document.getElementById("chaosBanner"); b.textContent = CHAOS_RULES[Math.floor(Math.random() * CHAOS_RULES.length)]; b.classList.remove("hidden"); tone(620, 140);
+      chaosFired = true;
+      const b = document.getElementById("chaosBanner");
+      b.textContent = CHAOS_RULES[Math.floor(Math.random() * CHAOS_RULES.length)];
+      b.classList.remove("hidden");
+      tone(620, 140);
     }
     if (timeLeft > 0 && timeLeft <= 5) tone(520, 70);
-    if (timeLeft <= 0) { tone(190, 400); endRound(); }
+    if (timeLeft <= 0) {
+      tone(190, 400);
+      endRound(true);
+    }
   }, 1000);
 }
-function endRound() { clearInterval(timerId); active = active === 0 ? 1 : 0; toast("Sıra: " + names[active]); startRound(); }
-document.getElementById("homeBtn").addEventListener("click", () => { clearInterval(timerId); window.location.href = HOME_URL; });
-document.getElementById("chaosToggle").addEventListener("click", (e) => { chaosEnabled = !chaosEnabled; e.currentTarget.classList.toggle("active", chaosEnabled); e.currentTarget.textContent = "Kaos: " + (chaosEnabled ? "Açık" : "Kapalı"); });
+
+function endRound(timeUp = false) {
+  if (!roundActive) return;
+  roundActive = false;
+  clearInterval(timerId);
+  const finishedTeam = names[active];
+  active = active === 0 ? 1 : 0;
+  document.getElementById("betweenTitle").textContent = timeUp ? "Süre Doldu!" : "Tur Bitti!";
+  document.getElementById("betweenText").textContent = `${finishedTeam} takımının tur özeti:`;
+  document.getElementById("roundOk").textContent = roundStats.ok;
+  document.getElementById("roundTabu").textContent = roundStats.tabu;
+  document.getElementById("roundPass").textContent = roundStats.pass;
+  document.getElementById("nextTeamNote").textContent = `Sıradaki Takım: ${names[active]}`;
+  document.getElementById("betweenModal").classList.remove("hidden");
+  renderHud();
+}
+
+document.getElementById("homeBtn").addEventListener("click", () => {
+  clearInterval(timerId);
+  window.location.href = HOME_URL;
+});
+document.getElementById("chaosToggle").addEventListener("click", (e) => {
+  chaosEnabled = !chaosEnabled;
+  e.currentTarget.classList.toggle("active", chaosEnabled);
+  e.currentTarget.textContent = "Kaos: " + (chaosEnabled ? "Açık" : "Kapalı");
+});
 document.getElementById("helpOpen").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
 document.getElementById("helpClose").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
 document.getElementById("helpModal").addEventListener("click", (e) => { if (e.target.id === "helpModal") e.currentTarget.classList.add("hidden"); });
 document.getElementById("customToggleBtn").addEventListener("click", () => document.getElementById("customBox").classList.toggle("hidden"));
+
 document.getElementById("saveCustomBtn").addEventListener("click", () => {
-  const word = document.getElementById("customWord").value.trim().toUpperCase();
+  const word = document.getElementById("customWord").value.trim().toLocaleUpperCase("tr-TR");
+  const diff = Number(document.getElementById("customDiff").value) || 2;
   const banned = document.getElementById("customBanned").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 5);
-  if (!word || !banned.length) { toast("Kelime ve yasaklı kelime girin"); return; }
-  saveCustomCard({ cat: "Özel", word, banned }); document.getElementById("customWord").value = ""; document.getElementById("customBanned").value = ""; refreshMeta(); renderCats(); toast("Kart eklendi");
+  if (!word || banned.length === 0) { toast("Kelime ve yasaklı kelime girin"); return; }
+  saveCustomCard({ cat: "Özel", diff, word, banned });
+  document.getElementById("customWord").value = "";
+  document.getElementById("customBanned").value = "";
+  renderCats();
+  refreshMeta();
+  toast("Özel kart desteye eklendi");
 });
+
 document.getElementById("startBtn").addEventListener("click", () => {
-  names = [document.getElementById("teamAInput").value.trim() || "Mor Takım", document.getElementById("teamBInput").value.trim() || "Neon Takım"];
-  roundSec = Math.max(15, parseInt(document.getElementById("secInput").value, 10) || 60);
-  passMax = Math.max(0, parseInt(document.getElementById("passInput").value, 10) || 3);
-  scores = [0, 0]; milestones = [new Set(), new Set()]; active = 0; idx = pool.length;
-  document.getElementById("setupView").classList.add("hidden"); document.getElementById("gameView").classList.remove("hidden"); startRound();
+  const src = filteredCards();
+  if (!src.length) { toast("Bu filtrede kart bulunamadı"); return; }
+  names = [
+    document.getElementById("teamAInput").value.trim() || "Mor Takım",
+    document.getElementById("teamBInput").value.trim() || "Neon Takım"
+  ];
+  roundSec = Math.max(15, Math.min(180, parseInt(document.getElementById("secInput").value, 10) || 60));
+  passMax = Math.max(0, Math.min(10, parseInt(document.getElementById("passInput").value, 10) || 3));
+  scores = [0, 0];
+  milestones = [new Set(), new Set()];
+  active = 0;
+  pool = shuffle(src);
+  idx = 0;
+  document.getElementById("setupView").classList.add("hidden");
+  document.getElementById("gameView").classList.remove("hidden");
+  startRound();
 });
+
 document.getElementById("okBtn").addEventListener("click", () => {
-  scores[active]++; tone(760, 110); const p = scores[active];
-  if (p > 0 && p % 10 === 0 && !milestones[active].has(p)) { milestones[active].add(p); timeLeft = Math.max(1, timeLeft * 2); tone(1080, 220); toast(p + " PUAN! SÜRE 2x → " + timeLeft + " sn"); }
-  renderHud(); nextCard();
+  if (!roundActive) return;
+  scores[active]++;
+  roundStats.ok++;
+  tone(760, 110);
+  const p = scores[active];
+  if (p > 0 && p % 10 === 0 && !milestones[active].has(p)) {
+    milestones[active].add(p);
+    timeLeft = Math.max(1, timeLeft * 2);
+    tone(1080, 220);
+    toast(`${p} PUAN! SÜRE 2x → ${timeLeft} sn`);
+  }
+  renderHud();
+  nextCard();
 });
-document.getElementById("tabuBtn").addEventListener("click", () => { scores[active]--; tone(190, 180); renderHud(); nextCard(); });
-document.getElementById("passBtn").addEventListener("click", () => { if (passLeft <= 0) { toast("Pas hakkı bitti"); return; } passLeft--; tone(420, 80); renderHud(); nextCard(); });
-document.getElementById("endRoundBtn").addEventListener("click", endRound);
-refreshMeta(); renderCats();
+
+document.getElementById("tabuBtn").addEventListener("click", () => {
+  if (!roundActive) return;
+  scores[active]--;
+  roundStats.tabu++;
+  tone(190, 180);
+  renderHud();
+  nextCard();
+});
+
+document.getElementById("passBtn").addEventListener("click", () => {
+  if (!roundActive) return;
+  if (passLeft <= 0) { toast("Pas hakkı bitti"); return; }
+  passLeft--;
+  roundStats.pass++;
+  tone(420, 80);
+  renderHud();
+  nextCard();
+});
+
+document.getElementById("endRoundBtn").addEventListener("click", () => endRound(false));
+document.getElementById("nextRoundBtn").addEventListener("click", startRound);
+document.getElementById("backSetupBtn").addEventListener("click", () => {
+  roundActive = false;
+  clearInterval(timerId);
+  document.getElementById("gameView").classList.add("hidden");
+  document.getElementById("betweenModal").classList.add("hidden");
+  document.getElementById("setupView").classList.remove("hidden");
+  refreshMeta();
+});
+
+renderDiffs();
+renderCats();
+refreshMeta();
 </script>
 </body>
 </html>
