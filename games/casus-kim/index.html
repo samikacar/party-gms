@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Casus Kim? — Modüler Parti Oyunu</title>
+<style>
+  :root {
+    --bg-1: #0b0f24; --surface: rgba(255,255,255,0.06); --surface-strong: rgba(255,255,255,0.11);
+    --border: rgba(255,255,255,0.14); --primary: #7c3aed; --primary-2: #ec4899; --cyan: #22d3ee;
+    --ok: #10b981; --danger: #f43f5e; --text: #f8fafc; --muted: #a5b4fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { min-height: 100vh; background: radial-gradient(circle at 20% 0%, #2e1065 0%, var(--bg-1) 48%, #070a18 100%); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .shell { width: 100%; max-width: 560px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; background: linear-gradient(135deg, var(--primary), var(--primary-2)); display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; }
+  .brand h1 { font-size: 1.2rem; white-space: nowrap; }
+  .brand small { color: var(--muted); font-size: 0.75rem; display: block; }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .help-btn { width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0; background: var(--surface-strong); border: 1px solid var(--border); color: var(--cyan); font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .glass { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(10,14,34,0.75); color: var(--text); font-size: 0.95rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .player-list { display: grid; gap: 8px; margin-top: 8px; }
+  .player-row { display: flex; gap: 8px; }
+  .remove-btn { border: 1px solid var(--border); background: rgba(244,63,94,0.16); color: #fda4af; border-radius: 12px; padding: 0 12px; font-weight: 800; cursor: pointer; }
+  button.act { border: none; border-radius: 16px; padding: 15px 12px; font-weight: 900; font-size: 0.98rem; cursor: pointer; color: #fff; }
+  .btn-primary { width: 100%; margin-top: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+  .btn-cyan { width: 100%; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #041322; }
+  .btn-ok { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #059669, #10b981); color: #032219; }
+  .btn-ghost { width: 100%; margin-top: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { width: 100%; margin-top: 10px; background: rgba(244,63,94,0.22); border: 1px solid rgba(244,63,94,0.5); color: #fecdd3; }
+  .role-card { background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%); color: #0f172a; border-radius: 24px; overflow: hidden; margin: 14px 0; text-align: center; }
+  .role-head { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; padding: 16px; }
+  .role-head.spy { background: linear-gradient(135deg, #be123c, #f43f5e); }
+  .role-body { padding: 24px 18px; }
+  .role-title { font-size: 1.85rem; font-weight: 900; margin-bottom: 6px; }
+  .role-sub { color: #475569; font-size: 0.98rem; font-weight: 600; }
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .clock { font-size: 2.3rem; font-weight: 900; color: var(--cyan); }
+  .pill { background: rgba(10,14,34,0.65); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; color: var(--muted); }
+  .loc-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 0.75rem; color: var(--muted); }
+  .locations { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button.loc-tag { font-size: 0.78rem; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: #e2e8f0; cursor: pointer; font-weight: 600; }
+  button.loc-tag.eliminated { opacity: 0.42; text-decoration: line-through; background: rgba(15,23,42,0.7); }
+  button.loc-tag.guess { background: rgba(34,211,238,0.2); border-color: var(--cyan); color: #cffafe; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 900; pointer-events: none; background: linear-gradient(135deg, #10b981, #22d3ee); color: #042f2e; font-weight: 900; padding: 11px 22px; border-radius: 999px; }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,8,22,0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { width: 100%; max-width: 440px; background: #141936; border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
+  .modal-card h3 { color: var(--cyan); margin-bottom: 10px; }
+  .modal-card li { margin: 0 0 8px 18px; color: #e2e8f0; line-height: 1.5; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<div id="toast" class="toast hidden"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-badge">C</div><div><h1>Casus Kim?</h1><small id="deckMeta">36 Mekân · 180 Rol</small></div></div>
+    <div class="top-actions"><button type="button" class="chip" id="homeBtn">Ana Sayfa</button><button type="button" class="help-btn" id="helpOpen">?</button></div>
+  </header>
+  <section id="setupView" class="glass">
+    <label>Oyuncular (En az 3 kişi)</label><div class="player-list" id="playerList"></div>
+    <button type="button" class="act btn-ghost" id="addPlayerBtn">+ Oyuncu Ekle</button>
+    <div class="grid-2" style="margin-top:12px;">
+      <div><label for="roundSec">Sorgu Süresi (sn)</label><input id="roundSec" type="number" value="240" min="60" max="600"></div>
+      <div><label for="spyCount">Casus Sayısı</label><select id="spyCount"><option value="1" selected>1 Casus</option><option value="2">2 Casus</option></select></div>
+    </div>
+    <button type="button" class="act btn-primary" id="startBtn">Rolleri Dağıt</button>
+  </section>
+  <section id="revealView" class="glass hidden">
+    <div class="pill" id="revealProgress">Oyuncu 1 / 4</div>
+    <div class="role-card">
+      <div class="role-head" id="roleHead"><small id="rolePlayer">OYUNCU</small></div>
+      <div class="role-body" id="roleHiddenBox"><div class="role-title">Telefonu Teslim Et</div><p class="role-sub">Kimse bakmadan rolünü görmek için aşağıdaki butona bas.</p></div>
+      <div class="role-body hidden" id="roleShownBox"><div class="role-title" id="roleTitle">MEKÂN</div><p class="role-sub" id="roleDesc">Rol açıklaması</p></div>
+    </div>
+    <button type="button" class="act btn-cyan" id="revealBtn">Rolümü Göster</button>
+    <button type="button" class="act btn-primary hidden" id="nextPlayerBtn">Gizle ve Sıradakine Geç</button>
+  </section>
+  <section id="playView" class="hidden">
+    <div class="glass">
+      <div class="hud"><div><div class="pill" id="spyPill">1 Casus Aktif</div><div style="color:var(--muted);font-size:0.82rem;margin-top:6px;">Sırayla birbirinize tek cümlelik sorular sorun.</div></div><div class="clock" id="clock">240</div></div>
+      <div class="loc-legend"><span>1. tık: Ele</span><span>2. tık: Casus Tahmini</span><span>3. tık: Sıfırla</span><span id="guessLabel" style="color:var(--cyan);font-weight:700;">Tahmin: Seçilmedi</span></div>
+      <div class="locations" id="locList"></div>
+    </div>
+    <button type="button" class="act btn-ok" id="checkGuessBtn">Seçili Tahmini Doğrula</button>
+    <button type="button" class="act btn-primary" id="revealSpyBtn">Casusu ve Mekânı Açıkla</button>
+    <div id="answerBox" class="glass hidden" style="text-align:center;">
+      <div style="font-size:0.82rem;color:var(--muted);">Mekân</div><div id="ansLoc" style="font-size:1.4rem;font-weight:900;color:var(--cyan);margin:4px 0 10px;"></div>
+      <div style="font-size:0.82rem;color:var(--muted);">Casuslar</div><div id="ansSpies" style="font-size:1.15rem;font-weight:800;color:#fda4af;margin-top:4px;"></div>
+    </div>
+    <button type="button" class="act btn-danger" id="newRoundBtn">Yeni Tur Başlat</button>
+  </section>
+</div>
+<div id="helpModal" class="modal-backdrop hidden"><div class="modal-card"><h3>Nasıl Oynanır?</h3><ul><li>Telefon sırayla oyunculara verilir; siviller <strong>mekân ve rolünü</strong> görür, casus mekânı bilmez.</li><li>Mekân etiketlerine basarak <strong>Eleyebilir</strong> veya casusun son <strong>Tahmini</strong> için seçebilirsin.</li><li><strong>Seçili Tahmini Doğrula</strong> ile casusun mekânı bilip bilmediğini anında test et.</li></ul><button type="button" class="act btn-primary" id="helpClose">Tamam</button></div></div>
+<script>
+const LOCATIONS = [
+  ["Uçak", ["Pilot", "Kabin Memuru", "Cam Kenarı", "Teknisyen", "Yolcu"]],
+  ["Hastane", ["Cerrah", "Hemşire", "Hasta", "Eczacı", "Güvenlik"]],
+  ["Uzay İstasyonu", ["Komutan", "Botanikçi", "Mühendis", "Doktor", "Pilot"]],
+  ["Düğün Salonu", ["Damat", "Gelin", "DJ", "Fotoğrafçı", "Garson"]],
+  ["Banka", ["Müdür", "Gişe Memuru", "Güvenlik", "Müşteri", "Kasiyer"]],
+  ["Sinema", ["Biletçi", "Mısırcı", "Yönetmen", "İzleyici", "Temizlikçi"]],
+  ["Restoran", ["Şef", "Garson", "Sommelier", "Müşteri", "Kasiyer"]],
+  ["Gemi", ["Kaptan", "Tayfa", "Makinist", "Aşçı", "Yolcu"]],
+  ["Okul", ["Müdür", "Matematikçi", "Öğrenci", "Hademe", "Rehber"]],
+  ["Otel", ["Resepsiyonist", "Kat Görevlisi", "Bellboy", "Turist", "Müdür"]],
+  ["Stadyum", ["Hakem", "Teknik Direktör", "Kaleci", "Taraftar", "Spiker"]],
+  ["Karakol", ["Komiser", "Dedektif", "Memur", "Tanık", "Avukat"]],
+  ["Kütüphane", ["Görevli", "Araştırmacı", "Öğrenci", "Arşivci", "Ziyaretçi"]],
+  ["Havalimanı", ["Gümrükçü", "Pilot", "Bagaj Görevlisi", "Yolcu", "Güvenlik"]],
+  ["Kafe", ["Barista", "Müşteri", "Fırıncı", "Kasiyer", "Garson"]],
+  ["Müze", ["Rehber", "Restoratör", "Güvenlik", "Ziyaretçi", "Küratör"]],
+  ["Metro", ["Makinist", "Yolcu", "İstasyon Şefi", "Mühendis", "Güvenlik"]],
+  ["Kamp Alanı", ["Rehber", "Ateşçi", "Fotoğrafçı", "Çadır Komşusu", "Doktor"]],
+  ["Televizyon Stüdyosu", ["Sunucu", "Kameraman", "Konuk", "Yönetmen", "Sesçi"]],
+  ["Laboratuvar", ["Kimyager", "Asistan", "Güvenlik", "Denetçi", "Teknisyen"]],
+  ["Denizaltı", ["Sonar Operatörü", "Komutan", "Aşçı", "Dalgıç", "Mühendis"]],
+  ["Sirke", ["Akrobat", "Palyaço", "İllüzyonist", "Biletçi", "Hayvan Bakıcısı"]],
+  ["Mahkeme", ["Yargıç", "Savcı", "Avukat", "Katip", "Tanık"]],
+  ["Fırın", ["Usta", "Çırak", "Kasiyer", "Hamurcu", "Müşteri"]],
+  ["Eczane", ["Eczacı", "Teknisyen", "Hasta", "Kurye", "Danışman"]],
+  ["İtfaiye", ["Amir", "Sürücü", "Kurtarma Eri", "Telsizci", "Gönüllü"]],
+  ["Tiyatro", ["Başrol", "Işıkçı", "Kostümcü", "Yönetmen", "Suflör"]],
+  ["Akvaryum", ["Biyolog", "Dalgıç", "Rehber", "Ziyaretçi", "Temizlikçi"]],
+  ["Borsa", ["Broker", "Analist", "Yatırımcı", "Spiker", "Danışman"]],
+  ["Spor Salonu", ["Antrenör", "Üye", "Fizyoterapist", "Resepsiyonist", "Temizlikçi"]],
+  ["Berber", ["Usta", "Kalfa", "Müşteri", "Çırak", "Kasiyer"]],
+  ["Konsolosluk", ["Konsolos", "Vize Memuru", "Tercüman", "Başvuran", "Güvenlik"]],
+  ["Radyo İstasyonu", ["DJ", "Yapımcı", "Konuk", "Ses Mühendisi", "Haberci"]],
+  ["Lunapark", ["Operatör", "Şekerci", "Güvenlik", "Aile", "Teknisyen"]],
+  ["Şantiye", ["Mimar", "Vinç Operatörü", "İSG Uzmanı", "Formen", "Usta"]],
+  ["Opera Binası", ["Soprano", "Koro Şefi", "Sahne Amiri", "İzleyici", "Piyanist"]]
+];
+const HOME_URL = "../../index.html";
+let players = ["Ece", "Mert", "Zeynep", "Kaan"], assignments = [], revealIdx = 0, currentLoc = null, spies = [], locStates = new Map(), timeLeft = 240, timerId = null, shown = false;
+document.getElementById("deckMeta").textContent = LOCATIONS.length + " Mekân · " + (LOCATIONS.length * 5) + " Rol";
+function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2300); }
+function renderPlayers() {
+  const wrap = document.getElementById("playerList"); wrap.innerHTML = "";
+  players.forEach((name, i) => {
+    const row = document.createElement("div"); row.className = "player-row";
+    const inp = document.createElement("input"); inp.value = name; inp.placeholder = "Oyuncu " + (i + 1);
+    inp.addEventListener("input", (e) => { players[i] = e.target.value; }); row.appendChild(inp);
+    if (players.length > 3) { const del = document.createElement("button"); del.type = "button"; del.className = "remove-btn"; del.textContent = "×"; del.addEventListener("click", () => { players.splice(i, 1); renderPlayers(); }); row.appendChild(del); }
+    wrap.appendChild(row);
+  });
+}
+function showView(id) { ["setupView", "revealView", "playView"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id)); }
+function getGuessedLoc() { for (const [k, v] of locStates.entries()) { if (v === "guess") return k; } return null; }
+function renderLocations() {
+  const wrap = document.getElementById("locList"); wrap.innerHTML = "";
+  document.getElementById("guessLabel").textContent = "Tahmin: " + (getGuessedLoc() || "Seçilmedi");
+  LOCATIONS.forEach(([loc]) => {
+    const btn = document.createElement("button"); btn.type = "button";
+    const state = locStates.get(loc); btn.className = "loc-tag" + (state ? " " + state : ""); btn.textContent = loc;
+    btn.addEventListener("click", () => {
+      const cur = locStates.get(loc);
+      if (!cur) locStates.set(loc, "eliminated");
+      else if (cur === "eliminated") { for (const [k, v] of locStates.entries()) if (v === "guess") locStates.delete(k); locStates.set(loc, "guess"); }
+      else locStates.delete(loc);
+      renderLocations();
+    });
+    wrap.appendChild(btn);
+  });
+}
+function startGame() {
+  players = players.map((p, i) => p.trim() || ("Oyuncu " + (i + 1)));
+  if (players.length < 3) { toast("En az 3 oyuncu gerekli"); return; }
+  const requestedSpies = Math.min(parseInt(document.getElementById("spyCount").value, 10) || 1, players.length - 1);
+  const indices = players.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [indices[i], indices[j]] = [indices[j], indices[i]]; }
+  const spySet = new Set(indices.slice(0, requestedSpies)); spies = [...spySet].map(i => players[i]);
+  const [locName, roles] = LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)]; currentLoc = locName; locStates = new Map();
+  assignments = players.map((name, i) => spySet.has(i) ? { name, isSpy: true, title: "CASUS", desc: "Mekânı bul ve diğerlerinin sorularına çaktırmadan yanıt ver." } : { name, isSpy: false, title: locName, desc: "Rolün: " + roles[i % roles.length] });
+  revealIdx = 0; prepareReveal(); showView("revealView");
+}
+function prepareReveal() {
+  const item = assignments[revealIdx];
+  document.getElementById("revealProgress").textContent = "Oyuncu " + (revealIdx + 1) + " / " + assignments.length;
+  document.getElementById("rolePlayer").textContent = item.name.toUpperCase();
+  document.getElementById("roleHead").className = "role-head" + (item.isSpy ? " spy" : "");
+  document.getElementById("roleHiddenBox").classList.remove("hidden"); document.getElementById("roleShownBox").classList.add("hidden");
+  document.getElementById("revealBtn").classList.remove("hidden"); document.getElementById("nextPlayerBtn").classList.add("hidden");
+}
+function startPlayTimer() {
+  clearInterval(timerId); shown = false; timeLeft = Math.max(60, parseInt(document.getElementById("roundSec").value, 10) || 240);
+  document.getElementById("clock").textContent = timeLeft; document.getElementById("spyPill").textContent = spies.length + " Casus Aktif";
+  document.getElementById("answerBox").classList.add("hidden"); document.getElementById("revealSpyBtn").textContent = "Casusu ve Mekânı Açıkla";
+  renderLocations(); showView("playView");
+  timerId = setInterval(() => { timeLeft = Math.max(0, timeLeft - 1); document.getElementById("clock").textContent = timeLeft; if (timeLeft === 0) { clearInterval(timerId); toast("Süre doldu!"); } }, 1000);
+}
+document.getElementById("homeBtn").addEventListener("click", () => { clearInterval(timerId); window.location.href = HOME_URL; });
+document.getElementById("helpOpen").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
+document.getElementById("helpClose").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+document.getElementById("helpModal").addEventListener("click", (e) => { if (e.target.id === "helpModal") e.currentTarget.classList.add("hidden"); });
+document.getElementById("addPlayerBtn").addEventListener("click", () => { players.push("Oyuncu " + (players.length + 1)); renderPlayers(); });
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("revealBtn").addEventListener("click", () => {
+  const item = assignments[revealIdx]; document.getElementById("roleTitle").textContent = item.title; document.getElementById("roleDesc").textContent = item.desc;
+  document.getElementById("roleHiddenBox").classList.add("hidden"); document.getElementById("roleShownBox").classList.remove("hidden");
+  document.getElementById("revealBtn").classList.add("hidden"); document.getElementById("nextPlayerBtn").classList.remove("hidden");
+});
+document.getElementById("nextPlayerBtn").addEventListener("click", () => { revealIdx++; if (revealIdx < assignments.length) prepareReveal(); else startPlayTimer(); });
+document.getElementById("checkGuessBtn").addEventListener("click", () => {
+  const g = getGuessedLoc(); if (!g) { toast("Önce bir mekânı 'Casus Tahmini' olarak seç"); return; }
+  toast(g === currentLoc ? "Doğru tahmin! Casus mekânı bildi (" + currentLoc + ")" : "Yanlış tahmin (" + g + "). Gerçek mekân: " + currentLoc);
+});
+document.getElementById("revealSpyBtn").addEventListener("click", () => {
+  shown = !shown; document.getElementById("ansLoc").textContent = currentLoc; document.getElementById("ansSpies").textContent = spies.join(", ");
+  document.getElementById("answerBox").classList.toggle("hidden", !shown); document.getElementById("revealSpyBtn").textContent = shown ? "Cevabı Gizle" : "Casusu ve Mekânı Açıkla";
+});
+document.getElementById("newRoundBtn").addEventListener("click", () => { clearInterval(timerId); showView("setupView"); });
+renderPlayers();
+</script>
+</body>
+</html>

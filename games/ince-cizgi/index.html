@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>İnce Çizgi — Modüler Parti Oyunu</title>
+<style>
+  :root {
+    --bg-1: #0b0f24; --surface: rgba(255,255,255,0.06); --surface-strong: rgba(255,255,255,0.11);
+    --border: rgba(255,255,255,0.14); --primary: #7c3aed; --primary-2: #ec4899; --cyan: #22d3ee;
+    --text: #f8fafc; --muted: #a5b4fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { min-height: 100vh; background: radial-gradient(circle at 20% 0%, #2e1065 0%, var(--bg-1) 48%, #070a18 100%); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .shell { width: 100%; max-width: 560px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; background: linear-gradient(135deg, var(--primary), var(--primary-2)); display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; }
+  .brand h1 { font-size: 1.2rem; white-space: nowrap; }
+  .brand small { color: var(--muted); font-size: 0.75rem; display: block; }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .help-btn { width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0; background: var(--surface-strong); border: 1px solid var(--border); color: var(--cyan); font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .glass { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+  input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(10,14,34,0.75); color: var(--text); font-size: 0.95rem; }
+  .grid-2, .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .team-box { background: rgba(10,14,34,0.65); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; }
+  .team-box.active { border-color: var(--cyan); }
+  .team-box .name { font-size: 0.82rem; color: var(--muted); }
+  .team-box .pts { font-size: 1.85rem; font-weight: 900; margin-top: 2px; }
+  .poles { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .pole { flex: 1; background: rgba(10,14,34,0.65); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; font-weight: 800; font-size: 0.95rem; }
+  .pole.left { border-color: rgba(34,211,238,0.5); color: #cffafe; }
+  .pole.right { border-color: rgba(236,72,153,0.55); color: #fbcfe8; }
+  .spectrum-wrap { position: relative; padding: 26px 4px 12px; }
+  .spectrum-bar { height: 22px; border-radius: 999px; position: relative; background: linear-gradient(90deg, #22d3ee 0%, #7c3aed 50%, #ec4899 100%); }
+  .target-zone { position: absolute; top: -6px; bottom: -6px; border-radius: 10px; background: rgba(16,185,129,0.35); border: 2px solid #34d399; pointer-events: none; }
+  .target-bull { position: absolute; top: -8px; bottom: -8px; width: 6px; margin-left: -3px; border-radius: 999px; background: #fef08a; pointer-events: none; }
+  .guess-pin { position: absolute; top: -12px; width: 4px; height: 46px; margin-left: -2px; background: #fff; border-radius: 999px; pointer-events: none; }
+  input[type="range"] { width: 100%; margin-top: 16px; accent-color: var(--cyan); cursor: pointer; background: transparent; border: none; padding: 0; }
+  .readout { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+  .secret-box { text-align: center; padding: 14px; border-radius: 16px; margin-top: 12px; background: rgba(124,58,237,0.2); border: 1px dashed rgba(34,211,238,0.6); }
+  .secret-num { font-size: 2rem; font-weight: 900; color: var(--cyan); }
+  button.act { border: none; border-radius: 16px; padding: 15px 12px; font-weight: 900; font-size: 0.98rem; cursor: pointer; color: #fff; }
+  .btn-primary { width: 100%; margin-top: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+  .btn-cyan { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #041322; }
+  .btn-ok { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #059669, #10b981); color: #032219; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 900; pointer-events: none; background: linear-gradient(135deg, #10b981, #22d3ee); color: #042f2e; font-weight: 900; padding: 11px 22px; border-radius: 999px; }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,8,22,0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { width: 100%; max-width: 440px; background: #141936; border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
+  .modal-card h3 { color: var(--cyan); margin-bottom: 10px; }
+  .modal-card li { margin: 0 0 8px 18px; color: #e2e8f0; line-height: 1.5; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<div id="toast" class="toast hidden"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-badge">İ</div><div><h1>İnce Çizgi</h1><small id="deckMeta">24 Spektrum · 0–100 Skala</small></div></div>
+    <div class="top-actions"><button type="button" class="chip" id="homeBtn">Ana Sayfa</button><button type="button" class="help-btn" id="helpOpen">?</button></div>
+  </header>
+  <section id="setupView" class="glass">
+    <div class="grid-2">
+      <div><label for="teamAInput">Takım A</label><input id="teamAInput" value="Mor Takım"></div>
+      <div><label for="teamBInput">Takım B</label><input id="teamBInput" value="Neon Takım"></div>
+    </div>
+    <div style="margin-top:10px;"><label for="targetScoreInput">Hedef Puan</label><input id="targetScoreInput" type="number" value="12" min="6" max="30"></div>
+    <button type="button" class="act btn-primary" id="startBtn">Oyunu Başlat</button>
+  </section>
+  <section id="gameView" class="hidden">
+    <div class="glass">
+      <div class="scores">
+        <div id="boxA" class="team-box active"><div class="name" id="nameA">Mor Takım</div><div class="pts" id="ptsA">0</div></div>
+        <div id="boxB" class="team-box"><div class="name" id="nameB">Neon Takım</div><div class="pts" id="ptsB">0</div></div>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:0.82rem;margin-top:10px;">İpucu Veren: <strong id="clueTeamLabel" style="color:var(--cyan);">Mor Takım</strong> · Hedef: <strong id="goalLabel">12</strong></div>
+    </div>
+    <div class="glass">
+      <div class="poles"><div class="pole left" id="poleLeft">Sol Uç</div><div class="pole right" id="poleRight">Sağ Uç</div></div>
+      <div id="cluePhase">
+        <div class="secret-box"><div style="font-size:0.8rem;color:var(--muted);">Yönlendirici Hedef Noktası (Kimse görmesin)</div><div class="secret-num" id="secretVal">50</div><div style="font-size:0.82rem;color:#e2e8f0;margin-top:4px;">Bu noktaya uyan tek bir ipucu söyle, sonra diğer tarafa geç.</div></div>
+        <button type="button" class="act btn-cyan" id="handOverBtn">Hedefi Gizle ve Tahmin Fazına Geç</button>
+      </div>
+      <div id="guessPhase" class="hidden">
+        <div class="spectrum-wrap">
+          <div class="spectrum-bar" id="spectrumBar"><div class="target-zone" id="targetZone" style="display:none;"></div><div class="target-bull" id="targetBull" style="display:none;"></div><div class="guess-pin" id="guessPin"></div></div>
+          <input type="range" id="guessSlider" min="0" max="100" value="50">
+        </div>
+        <div class="readout"><span>Tahmin: <strong id="guessVal" style="color:var(--cyan);">50</strong></span><span id="resultText" style="color:#a7f3d0;font-weight:700;"></span></div>
+        <button type="button" class="act btn-ok" id="lockGuessBtn">Tahmini Kilitle ve Puanla</button>
+        <button type="button" class="act btn-primary hidden" id="nextRoundBtn">Sıradaki Spektrum</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="helpModal" class="modal-backdrop hidden"><div class="modal-card"><h3>Nasıl Oynanır?</h3><ul><li>Ekrandaki iki zıt uç arasında <strong>0–100</strong> skalasında gizli bir hedef seçilir.</li><li>Yönlendirici hedefi görüp tek bir ipucu verir, sonra <strong>Tahmin Fazına</strong> geçer.</li><li>Merkeze <strong>0–4</strong> yakınsa <strong>+4</strong>, <strong>5–10</strong> ise <strong>+3</strong>, <strong>11–18</strong> ise <strong>+2</strong> puan.</li></ul><button type="button" class="act btn-primary" id="helpClose">Tamam</button></div></div>
+<script>
+const PROMPTS = [["Hafif Suç","Ağır Suç"],["İlk Buluşmada Söylenir","Asla Söylenmez"],["Sessiz Film","Gürültülü Konser"],["Bütçe Dostu","Tam Lüks"],["Soğuk Şaka","Efsane Espri"],["Düşük Kalori","Saf Kalori Bombası"],["5 Dakikalık İş","Ömür Törpüsü"],["Kötü Hediye","Unutulmaz Hediye"],["Evcil Hayvan","Vahşi Yaratık"],["Basit Kavram","Beyin Yakan Paradoks"],["Masum Yalan","Kuyruklu Yalan"],["Sıkıcı Toplantı","Efsane Parti"],["Klasik Tarz","Tam Avangart"],["Az Bilinen Gerçek","Herkesin Bildiği Şey"],["Yavaş Başlar","Sıfırdan 100'e Fırlar"],["Kahvaltılık","Gece Yarısı Atıştırması"],["Duygusal Film","Kahkaha Tufanı"],["Sade Tasarım","Göz Yoran Karmaşa"],["Güvenli Seçim","Tam Kumar"],["Kısa Heves","Ömürlük Tutku"],["Rahat Kıyafet","Kırmızı Halı"],["Tatsız Sürpriz","Hayat Kurtaran Sürpriz"],["Orta Halli","Tarihe Geçen"],["İçedönük","Tam Odak Noktası"]];
+const HOME_URL = "../../index.html";
+let names = ["Mor Takım", "Neon Takım"], scores = [0, 0], goal = 12, clueTeam = 0, target = 50, used = new Set(), locked = false, audioCtx = null;
+document.getElementById("deckMeta").textContent = PROMPTS.length + " Spektrum · 0–100 Skala";
+function tone(freq, ms) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(); o.type = "triangle"; o.frequency.value = freq; o.connect(audioCtx.destination); o.start(); setTimeout(() => o.stop(), ms); } catch (_) {} }
+function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2400); }
+function pickPrompt() { if (used.size >= PROMPTS.length) used.clear(); let i; do { i = Math.floor(Math.random() * PROMPTS.length); } while (used.has(i)); used.add(i); return PROMPTS[i]; }
+function updatePin() { const v = parseInt(document.getElementById("guessSlider").value, 10); document.getElementById("guessVal").textContent = v; document.getElementById("guessPin").style.left = v + "%"; }
+function renderScores() {
+  document.getElementById("nameA").textContent = names[0]; document.getElementById("nameB").textContent = names[1];
+  document.getElementById("ptsA").textContent = scores[0]; document.getElementById("ptsB").textContent = scores[1];
+  document.getElementById("boxA").classList.toggle("active", clueTeam === 0); document.getElementById("boxB").classList.toggle("active", clueTeam === 1);
+  document.getElementById("clueTeamLabel").textContent = names[clueTeam]; document.getElementById("goalLabel").textContent = goal;
+}
+function startRound() {
+  locked = false; const [left, right] = pickPrompt(); target = 8 + Math.floor(Math.random() * 85);
+  document.getElementById("poleLeft").textContent = left; document.getElementById("poleRight").textContent = right; document.getElementById("secretVal").textContent = target;
+  document.getElementById("cluePhase").classList.remove("hidden"); document.getElementById("guessPhase").classList.add("hidden");
+  document.getElementById("targetZone").style.display = "none"; document.getElementById("targetBull").style.display = "none"; document.getElementById("resultText").textContent = "";
+  document.getElementById("lockGuessBtn").classList.remove("hidden"); document.getElementById("nextRoundBtn").classList.add("hidden");
+  document.getElementById("guessSlider").disabled = false; document.getElementById("guessSlider").value = 50; updatePin(); renderScores();
+}
+document.getElementById("homeBtn").addEventListener("click", () => { window.location.href = HOME_URL; });
+document.getElementById("helpOpen").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
+document.getElementById("helpClose").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+document.getElementById("helpModal").addEventListener("click", (e) => { if (e.target.id === "helpModal") e.currentTarget.classList.add("hidden"); });
+document.getElementById("startBtn").addEventListener("click", () => {
+  names = [document.getElementById("teamAInput").value.trim() || "Mor Takım", document.getElementById("teamBInput").value.trim() || "Neon Takım"];
+  goal = Math.max(6, parseInt(document.getElementById("targetScoreInput").value, 10) || 12);
+  scores = [0, 0]; clueTeam = 0; used.clear(); document.getElementById("setupView").classList.add("hidden"); document.getElementById("gameView").classList.remove("hidden"); startRound();
+});
+document.getElementById("handOverBtn").addEventListener("click", () => { document.getElementById("cluePhase").classList.add("hidden"); document.getElementById("guessPhase").classList.remove("hidden"); tone(540, 90); });
+document.getElementById("guessSlider").addEventListener("input", updatePin);
+document.getElementById("lockGuessBtn").addEventListener("click", () => {
+  if (locked) return; locked = true;
+  const guess = parseInt(document.getElementById("guessSlider").value, 10); document.getElementById("guessSlider").disabled = true;
+  const zl = Math.max(0, target - 9), zw = Math.min(100, target + 9) - zl;
+  const zone = document.getElementById("targetZone"); zone.style.left = zl + "%"; zone.style.width = zw + "%"; zone.style.display = "block";
+  const bull = document.getElementById("targetBull"); bull.style.left = target + "%"; bull.style.display = "block";
+  const diff = Math.abs(guess - target), pts = diff <= 4 ? 4 : diff <= 10 ? 3 : diff <= 18 ? 2 : 0, gt = clueTeam === 0 ? 1 : 0;
+  scores[gt] += pts; renderScores(); document.getElementById("resultText").textContent = "Hedef: " + target + " · Fark: " + diff + " · +" + pts + " puan";
+  tone(pts >= 3 ? 920 : pts > 0 ? 640 : 220, 180); toast(scores[gt] >= goal ? names[gt] + " kazandı!" : "+" + pts + " puan eklendi");
+  document.getElementById("lockGuessBtn").classList.add("hidden"); document.getElementById("nextRoundBtn").classList.remove("hidden");
+});
+document.getElementById("nextRoundBtn").addEventListener("click", () => { clueTeam = clueTeam === 0 ? 1 : 0; startRound(); });
+</script>
+</body>
+</html>

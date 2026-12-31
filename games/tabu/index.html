@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dijital Tabu — Modüler Parti Oyunu</title>
+<style>
+  :root {
+    --bg-1: #0b0f24;
+    --surface: rgba(255, 255, 255, 0.06);
+    --surface-strong: rgba(255, 255, 255, 0.11);
+    --border: rgba(255, 255, 255, 0.14);
+    --primary: #7c3aed;
+    --primary-2: #ec4899;
+    --cyan: #22d3ee;
+    --ok: #10b981;
+    --danger: #f43f5e;
+    --warn: #f59e0b;
+    --text: #f8fafc;
+    --muted: #a5b4fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 0%, #2e1065 0%, var(--bg-1) 48%, #070a18 100%);
+    color: var(--text); padding: 16px; display: flex; justify-content: center;
+  }
+  .shell { width: 100%; max-width: 560px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: grid; place-items: center; font-weight: 900; font-size: 1.1rem;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45);
+  }
+  .brand h1 { font-size: 1.2rem; white-space: nowrap; }
+  .brand small { color: var(--muted); font-size: 0.75rem; display: block; }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .chip.active { background: linear-gradient(135deg, rgba(124,58,237,0.45), rgba(236,72,153,0.45)); border-color: var(--cyan); }
+  .help-btn {
+    width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+    background: var(--surface-strong); border: 1px solid var(--border);
+    color: var(--cyan); font-weight: 900; font-size: 1.05rem; cursor: pointer;
+  }
+  .glass {
+    background: var(--surface); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+    margin-bottom: 14px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+  }
+  .cats { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: rgba(10, 14, 34, 0.75); color: var(--text); font-size: 0.95rem;
+  }
+  .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .team-card { background: rgba(10, 14, 34, 0.65); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; }
+  .team-card.active { border-color: var(--cyan); box-shadow: 0 0 24px rgba(34, 211, 238, 0.22); }
+  .team-card .name { font-size: 0.82rem; color: var(--muted); }
+  .team-card .score { font-size: 1.9rem; font-weight: 900; margin-top: 2px; }
+  .clock { text-align: center; min-width: 84px; }
+  .clock .num { font-size: 2.3rem; font-weight: 900; color: var(--cyan); line-height: 1; }
+  .clock .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+  .chaos-banner {
+    margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(236,72,153,0.22));
+    border: 1px solid rgba(245,158,11,0.55); font-size: 0.88rem; font-weight: 700; color: #fde68a; text-align: center;
+  }
+  .tabu-card { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; border-radius: 24px; overflow: hidden; margin: 14px 0; box-shadow: 0 22px 50px rgba(0,0,0,0.45); }
+  .tabu-head { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; padding: 16px; text-align: center; }
+  .tabu-head small { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+  .tabu-head h2 { font-size: 1.9rem; font-weight: 900; margin-top: 2px; }
+  .tabu-list { padding: 14px 18px; display: grid; gap: 8px; }
+  .tabu-item { display: flex; justify-content: center; font-weight: 800; font-size: 1.05rem; color: #1e293b; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1; }
+  .tabu-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  button.act { border: none; border-radius: 16px; padding: 15px 10px; font-weight: 900; font-size: 0.98rem; cursor: pointer; color: #fff; }
+  .btn-start { width: 100%; margin-top: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+  .btn-pass { background: var(--warn); color: #1e1b4b; }
+  .btn-tabu { background: var(--danger); }
+  .btn-ok { background: var(--ok); color: #052e16; }
+  .btn-ghost { width: 100%; margin-top: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .hidden { display: none !important; }
+  .bonus-toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 900; pointer-events: none;
+    background: linear-gradient(135deg, #10b981, #22d3ee); color: #042f2e; font-weight: 900; padding: 11px 22px; border-radius: 999px;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 1000; background: rgba(5, 8, 22, 0.78); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card { width: 100%; max-width: 440px; background: #141936; border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
+  .modal-card h3 { color: var(--cyan); margin-bottom: 10px; }
+  .modal-card li { margin: 0 0 8px 18px; color: #e2e8f0; line-height: 1.5; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<div id="bonusToast" class="bonus-toast hidden"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">T</div>
+      <div>
+        <h1>Dijital Tabu</h1>
+        <small id="deckMeta">500 Kart · Modüler Deste</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="chip" id="homeBtn">Ana Sayfa</button>
+      <button type="button" class="chip active" id="chaosToggle">Kaos: Açık</button>
+      <button type="button" class="help-btn" id="helpOpen" title="Nasıl Oynanır?">?</button>
+    </div>
+  </header>
+  <section id="setupView" class="glass">
+    <label>Kategori Filtresi</label>
+    <div class="cats" id="catChips"></div>
+    <div class="grid-2">
+      <div><label for="teamAInput">Takım A</label><input id="teamAInput" value="Mor Takım"></div>
+      <div><label for="teamBInput">Takım B</label><input id="teamBInput" value="Neon Takım"></div>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div><label for="secInput">Tur Süresi (sn)</label><input id="secInput" type="number" value="60" min="15" max="180"></div>
+      <div><label for="passInput">Pas Hakkı</label><input id="passInput" type="number" value="3" min="0" max="10"></div>
+    </div>
+    <button type="button" class="act btn-start" id="startBtn">Oyunu Başlat</button>
+    <button type="button" class="act btn-ghost" id="customToggleBtn">Özel Kart Ekle (localStorage)</button>
+    <div id="customBox" class="hidden" style="margin-top:12px;">
+      <label for="customWord">Hedef Kelime</label><input id="customWord" placeholder="Örn: Boğaziçi">
+      <label for="customBanned" style="margin-top:8px;">5 Yasaklı Kelime (virgülle ayır)</label><input id="customBanned" placeholder="köprü, istanbul, gemi, yalı, boğaz">
+      <button type="button" class="act btn-ghost" id="saveCustomBtn">Kartı Desteye Kaydet</button>
+    </div>
+  </section>
+  <section id="gameView" class="hidden">
+    <div class="glass">
+      <div class="scoreboard">
+        <div id="cardA" class="team-card active"><div class="name" id="nameA">Mor Takım</div><div class="score" id="scoreA">0</div></div>
+        <div class="clock"><div class="num" id="clockNum">60</div><div class="lbl">Pas: <strong id="passNum">3</strong></div></div>
+        <div id="cardB" class="team-card"><div class="name" id="nameB">Neon Takım</div><div class="score" id="scoreB">0</div></div>
+      </div>
+      <div id="chaosBanner" class="chaos-banner hidden"></div>
+    </div>
+    <article class="tabu-card">
+      <div class="tabu-head"><small id="cardCat">GENEL</small><h2 id="cardWord">KELİME</h2></div>
+      <div class="tabu-list" id="cardBanned"></div>
+    </article>
+    <div class="actions">
+      <button type="button" class="act btn-pass" id="passBtn">PAS</button>
+      <button type="button" class="act btn-tabu" id="tabuBtn">TABU (-1)</button>
+      <button type="button" class="act btn-ok" id="okBtn">DOĞRU (+1)</button>
+    </div>
+    <button type="button" class="act btn-ghost" id="endRoundBtn">Turu Bitir / Sıra Değiştir</button>
+  </section>
+</div>
+<div id="helpModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3>Nasıl Oynanır?</h3>
+    <ul>
+      <li>Anlatıcı, karttaki kelimeyi alttaki 5 yasaklı kelimeyi kullanmadan anlatır.</li>
+      <li><strong>DOĞRU (+1)</strong>, <strong>TABU (-1)</strong> ve <strong>PAS</strong> ile turu yönetirsin.</li>
+      <li><strong>2x Süre Bonusu:</strong> Aktif takım <strong>10, 20, 30...</strong> puan barajına ulaştığında kalan süre otomatik <strong>2 katına çıkar</strong>.</li>
+      <li><strong>Kaos Modu:</strong> Tur ortasında fısıldama, tek el veya ekstra kısıt görevleri tetiklenebilir.</li>
+    </ul>
+    <button type="button" class="act btn-start" id="helpClose">Tamam</button>
+  </div>
+</div>
+<script>
+const SEED = [
+  ["Genel", "KAHVE", ["Fincan", "Sıcak", "İçmek", "Türk", "Kafe"]],
+  ["Spor", "FUTBOL", ["Top", "Gol", "Kaleci", "Saha", "Maç"]],
+  ["Sinema", "SİNEMA", ["Film", "Mısır", "Koltuk", "Perde", "Yönetmen"]],
+  ["Coğrafya", "İSTANBUL", ["Boğaz", "Köprü", "Vapur", "Kız Kulesi", "Trafik"]],
+  ["Teknoloji", "TELEFON", ["Arama", "Ekran", "Şarj", "Uygulama", "Mesaj"]],
+  ["Müzik", "MÜZİK", ["Şarkı", "Melodi", "Dinlemek", "Nota", "Ritim"]],
+  ["Doğa", "DENİZ", ["Su", "Dalga", "Plaj", "Yüzmek", "Kum"]],
+  ["Kültür", "KİTAP", ["Sayfa", "Okumak", "Yazar", "Roman", "Kütüphane"]],
+  ["Yemek", "PİZZA", ["Hamur", "Peynir", "İtalya", "Dilim", "Fırın"]],
+  ["Seyahat", "UÇAK", ["Kanat", "Havalimanı", "Pilot", "Uçmak", "Bulut"]],
+  ["Teknoloji", "BİLGİSAYAR", ["Klavye", "Ekran", "Fare", "İnternet", "Yazılım"]],
+  ["Bilim", "ASTRONOT", ["Uzay", "Ay", "Roket", "Kask", "Yerçekimi"]],
+  ["Yaşam", "DOKTOR", ["Hastane", "Stetoskop", "İlaç", "Hasta", "Muayene"]],
+  ["Eğitim", "ÖĞRETMEN", ["Okul", "Tahta", "Ders", "Öğrenci", "Sınıf"]],
+  ["Yemek", "ÇİKOLATA", ["Tatlı", "Kakao", "Bitter", "Sütlü", "Şeker"]],
+  ["Doğa", "KEDİ", ["Miyav", "Tüy", "Pati", "Evcil", "Süt"]],
+  ["Doğa", "KÖPEK", ["Hav", "Tasma", "Kemik", "Sadık", "Kulübe"]],
+  ["Doğa", "GÜNEŞ", ["Sıcak", "Sarı", "Gökyüzü", "Işık", "Yaz"]],
+  ["Doğa", "KAR", ["Beyaz", "Kış", "Soğuk", "Kardan adam", "Eldiven"]],
+  ["Yaşam", "YÜZÜK", ["Parmak", "Evlilik", "Altın", "Tektaş", "Takı"]],
+  ["Genel", "SAAT", ["Zaman", "Kol", "Dakika", "Tik tak", "Akrep"]],
+  ["Ev", "AYNA", ["Yansıma", "Cam", "Bakmak", "Yüz", "Banyo"]],
+  ["Yaşam", "ŞEMSİYE", ["Yağmur", "Islanmak", "Açmak", "Hava", "Damla"]],
+  ["Seyahat", "PASAPORT", ["Yurtdışı", "Vize", "Seyahat", "Uçak", "Kimlik"]],
+  ["Müzik", "PİYANO", ["Tuş", "Müzik", "Siyah", "Beyaz", "Çalmak"]]
+];
+const PACK_TAGS = ["TURBO", "PRO", "KLASİK", "BONUS", "LİG", "EFSANE", "SERİ", "MEGA", "GECELİK", "HIZLI", "KUPA", "ÖZEL", "ALTIN", "DERBİ", "FİNAL", "KULÜP", "VİP", "MOD", "EKRAN", "ÇİFT"];
+const DECK = [];
+for (let i = 0; i < 500; i++) {
+  const [cat, word, banned] = SEED[i % SEED.length];
+  const tag = i < SEED.length ? "" : " " + PACK_TAGS[Math.floor(i / SEED.length) % PACK_TAGS.length];
+  DECK.push({ cat, word: word + tag, banned });
+}
+const CHAOS_RULES = ["Kaos: Sadece fısıldayarak anlat!", "Kaos: Ellerini arkanda birleştir!", "Kaos: Her cümleye 'Aslında...' ile başla!", "Kaos: Göz teması kurmadan anlat!"];
+const STORAGE_KEY = "tabu_custom_cards_v1";
+const HOME_URL = "../../index.html";
+let audioCtx = null;
+function tone(freq, ms) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(); o.type = "triangle"; o.frequency.value = freq; o.connect(audioCtx.destination); o.start(); setTimeout(() => o.stop(), ms); } catch (_) {} }
+function loadCustomCards() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) { return []; } }
+function saveCustomCard(card) { const list = loadCustomCards(); list.push(card); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+let selectedCat = "Tümü", chaosEnabled = true, pool = [], idx = 0, active = 0, scores = [0, 0], names = ["Mor Takım", "Neon Takım"], milestones = [new Set(), new Set()], roundSec = 60, timeLeft = 60, passMax = 3, passLeft = 3, timerId = null, chaosFired = false;
+function allCards() { return DECK.concat(loadCustomCards()); }
+function refreshMeta() { document.getElementById("deckMeta").textContent = allCards().length + " Kart · Modüler Deste"; }
+function toast(msg) { const el = document.getElementById("bonusToast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2000); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderCats() {
+  const cats = ["Tümü", ...new Set(allCards().map(c => c.cat))];
+  const wrap = document.getElementById("catChips"); wrap.innerHTML = "";
+  cats.forEach(cat => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip" + (cat === selectedCat ? " active" : ""); btn.textContent = cat; btn.addEventListener("click", () => { selectedCat = cat; renderCats(); }); wrap.appendChild(btn); });
+}
+function nextCard() {
+  if (idx >= pool.length) { const src = selectedCat === "Tümü" ? allCards() : allCards().filter(c => c.cat === selectedCat); pool = shuffle(src.length ? src : allCards()); idx = 0; }
+  const c = pool[idx++];
+  document.getElementById("cardCat").textContent = c.cat; document.getElementById("cardWord").textContent = c.word;
+  const list = document.getElementById("cardBanned"); list.innerHTML = "";
+  c.banned.forEach(w => { const d = document.createElement("div"); d.className = "tabu-item"; d.textContent = w; list.appendChild(d); });
+}
+function renderHud() {
+  document.getElementById("nameA").textContent = names[0]; document.getElementById("nameB").textContent = names[1];
+  document.getElementById("scoreA").textContent = scores[0]; document.getElementById("scoreB").textContent = scores[1];
+  document.getElementById("cardA").classList.toggle("active", active === 0); document.getElementById("cardB").classList.toggle("active", active === 1);
+  document.getElementById("clockNum").textContent = timeLeft; document.getElementById("passNum").textContent = passLeft;
+}
+function startRound() {
+  clearInterval(timerId); timeLeft = roundSec; passLeft = passMax; chaosFired = false;
+  document.getElementById("chaosBanner").classList.add("hidden"); renderHud(); nextCard();
+  timerId = setInterval(() => {
+    timeLeft--; document.getElementById("clockNum").textContent = timeLeft;
+    if (chaosEnabled && !chaosFired && timeLeft <= Math.floor(roundSec / 2) && timeLeft > 5) {
+      chaosFired = true; const b = document.getElementById("chaosBanner"); b.textContent = CHAOS_RULES[Math.floor(Math.random() * CHAOS_RULES.length)]; b.classList.remove("hidden"); tone(620, 140);
+    }
+    if (timeLeft > 0 && timeLeft <= 5) tone(520, 70);
+    if (timeLeft <= 0) { tone(190, 400); endRound(); }
+  }, 1000);
+}
+function endRound() { clearInterval(timerId); active = active === 0 ? 1 : 0; toast("Sıra: " + names[active]); startRound(); }
+document.getElementById("homeBtn").addEventListener("click", () => { clearInterval(timerId); window.location.href = HOME_URL; });
+document.getElementById("chaosToggle").addEventListener("click", (e) => { chaosEnabled = !chaosEnabled; e.currentTarget.classList.toggle("active", chaosEnabled); e.currentTarget.textContent = "Kaos: " + (chaosEnabled ? "Açık" : "Kapalı"); });
+document.getElementById("helpOpen").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
+document.getElementById("helpClose").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+document.getElementById("helpModal").addEventListener("click", (e) => { if (e.target.id === "helpModal") e.currentTarget.classList.add("hidden"); });
+document.getElementById("customToggleBtn").addEventListener("click", () => document.getElementById("customBox").classList.toggle("hidden"));
+document.getElementById("saveCustomBtn").addEventListener("click", () => {
+  const word = document.getElementById("customWord").value.trim().toUpperCase();
+  const banned = document.getElementById("customBanned").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 5);
+  if (!word || !banned.length) { toast("Kelime ve yasaklı kelime girin"); return; }
+  saveCustomCard({ cat: "Özel", word, banned }); document.getElementById("customWord").value = ""; document.getElementById("customBanned").value = ""; refreshMeta(); renderCats(); toast("Kart eklendi");
+});
+document.getElementById("startBtn").addEventListener("click", () => {
+  names = [document.getElementById("teamAInput").value.trim() || "Mor Takım", document.getElementById("teamBInput").value.trim() || "Neon Takım"];
+  roundSec = Math.max(15, parseInt(document.getElementById("secInput").value, 10) || 60);
+  passMax = Math.max(0, parseInt(document.getElementById("passInput").value, 10) || 3);
+  scores = [0, 0]; milestones = [new Set(), new Set()]; active = 0; idx = pool.length;
+  document.getElementById("setupView").classList.add("hidden"); document.getElementById("gameView").classList.remove("hidden"); startRound();
+});
+document.getElementById("okBtn").addEventListener("click", () => {
+  scores[active]++; tone(760, 110); const p = scores[active];
+  if (p > 0 && p % 10 === 0 && !milestones[active].has(p)) { milestones[active].add(p); timeLeft = Math.max(1, timeLeft * 2); tone(1080, 220); toast(p + " PUAN! SÜRE 2x → " + timeLeft + " sn"); }
+  renderHud(); nextCard();
+});
+document.getElementById("tabuBtn").addEventListener("click", () => { scores[active]--; tone(190, 180); renderHud(); nextCard(); });
+document.getElementById("passBtn").addEventListener("click", () => { if (passLeft <= 0) { toast("Pas hakkı bitti"); return; } passLeft--; tone(420, 80); renderHud(); nextCard(); });
+document.getElementById("endRoundBtn").addEventListener("click", endRound);
+refreshMeta(); renderCats();
+</script>
+</body>
+</html>
