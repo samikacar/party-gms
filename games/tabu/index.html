@@ -108,7 +108,7 @@
       <div class="brand-badge">T</div>
       <div>
         <h1>Dijital Tabu</h1>
-        <small id="deckMeta">500 Kart · Modüler Deste</small>
+        <small id="deckMeta">100 Kart · Temiz Deste</small>
       </div>
     </div>
     <div class="top-actions">
@@ -170,7 +170,7 @@
   </div>
 </div>
 <script>
-const SEED = [
+const DECK = [
   ["Genel", "KAHVE", ["Fincan", "Sıcak", "İçmek", "Türk", "Kafe"]],
   ["Spor", "FUTBOL", ["Top", "Gol", "Kaleci", "Saha", "Maç"]],
   ["Sinema", "SİNEMA", ["Film", "Mısır", "Koltuk", "Perde", "Yönetmen"]],
@@ -195,16 +195,89 @@ const SEED = [
   ["Ev", "AYNA", ["Yansıma", "Cam", "Bakmak", "Yüz", "Banyo"]],
   ["Yaşam", "ŞEMSİYE", ["Yağmur", "Islanmak", "Açmak", "Hava", "Damla"]],
   ["Seyahat", "PASAPORT", ["Yurtdışı", "Vize", "Seyahat", "Uçak", "Kimlik"]],
-  ["Müzik", "PİYANO", ["Tuş", "Müzik", "Siyah", "Beyaz", "Çalmak"]]
+  ["Müzik", "PİYANO", ["Tuş", "Müzik", "Siyah", "Beyaz", "Çalmak"]],
+  ["Müzik", "GİTAR", ["Tel", "Akustik", "Elektro", "Pena", "Akor"]],
+  ["Müzik", "KEMAN", ["Yay", "Klasik", "Tel", "Çene", "Orkestra"]],
+  ["Müzik", "DAVUL", ["Ritim", "Baget", "Vurmak", "Bateri", "Ramazan"]],
+  ["Müzik", "KONSER", ["Sahne", "Bilet", "Alkış", "Şarkıcı", "Kalabalık"]],
+  ["Yemek", "HAMBURGER", ["Köfte", "Ekmek", "Ketçap", "Patates", "Fast food"]],
+  ["Yemek", "DONDURMA", ["Külah", "Soğuk", "Yaz", "Maraş", "Süt"]],
+  ["Yemek", "LAHMACUN", ["Fırın", "Kıyma", "Limon", "Maydanoz", "Hamur"]],
+  ["Yemek", "BAKLAVA", ["Fıstık", "Şerbet", "Yufka", "Gaziantep", "Tatlı"]],
+  ["Yemek", "MENEMEN", ["Yumurta", "Domates", "Biber", "Soğan", "Kahvaltı"]],
+  ["Yemek", "ÇAY", ["İnce belli", "Dem", "Rize", "Sıcak", "Bardak"]],
+  ["Yemek", "MAKARNA", ["Sos", "Haşlamak", "İtalya", "Spagetti", "Peynir"]],
+  ["Yemek", "KÖFTE", ["Kıyma", "Mangal", "Piyaz", "Izgara", "Ekmek"]],
+  ["Yemek", "ÇORBA", ["Kaşık", "Sıcak", "Mercimek", "Kase", "Başlangıç"]],
+  ["Yemek", "BÖREK", ["Yufka", "Peynir", "Tepsi", "Fırın", "Su"]],
+  ["Spor", "BASKETBOL", ["Pota", "Smaç", "Üçlük", "Top", "Parke"]],
+  ["Spor", "VOLEYBOL", ["File", "Smaç", "Servis", "Blok", "Set"]],
+  ["Spor", "TENİS", ["Raket", "File", "Kort", "Sarı top", "Servis"]],
+  ["Spor", "YÜZME", ["Havuz", "Kulaç", "Gözlük", "Bone", "Serbest"]],
+  ["Spor", "BOKS", ["Eldiven", "Ring", "Raund", "Nakavt", "Yumruk"]],
+  ["Spor", "SATRANÇ", ["Şah", "Mat", "Vezir", "Piyon", "Tahta"]],
+  ["Spor", "MARATON", ["Koşu", "42 km", "Atlet", "Bitiş", "Dayanıklılık"]],
+  ["Spor", "KAYAK", ["Kar", "Dağ", "Teleferik", "Baton", "Kış"]],
+  ["Spor", "KAMP", ["Çadır", "Uyku tulumu", "Ateş", "Doğa", "Mat"]],
+  ["Spor", "BİSİKLET", ["Pedal", "Tekerlek", "Kask", "Zincir", "Sürmek"]],
+  ["Teknoloji", "KULAKLIK", ["Ses", "Bluetooth", "Müzik", "Kablo", "Takmak"]],
+  ["Teknoloji", "KAMERA", ["Fotoğraf", "Lens", "Flaş", "Çekmek", "Video"]],
+  ["Teknoloji", "DRONE", ["Kumanda", "Uçmak", "Pervane", "Hava", "Çekim"]],
+  ["Teknoloji", "ŞARJ ALETİ", ["Priz", "Kablo", "Batarya", "Pil", "Adaptör"]],
+  ["Teknoloji", "TABLET", ["Dokunmatik", "Ekran", "Kalem", "iPad", "Uygulama"]],
+  ["Teknoloji", "YAZICI", ["Kağıt", "Mürekkepli", "Toner", "Çıktı", "Taramak"]],
+  ["Teknoloji", "KLAVYE", ["Tuş", "Yazmak", "Harf", "Bilgisayar", "Enter"]],
+  ["Teknoloji", "FARELİK", ["Masa", "Mouse", "Kaydırmak", "Altlık", "Bilgisayar"]],
+  ["Teknoloji", "MODEM", ["Wi-Fi", "İnternet", "Anten", "Işık", "Bağlantı"]],
+  ["Teknoloji", "ROBOT", ["Yapay zeka", "Metal", "Kod", "Otomatik", "Makine"]],
+  ["Bilim", "TELESKOP", ["Yıldız", "Gezegen", "Uzay", "Mercek", "Bakmak"]],
+  ["Bilim", "MİKROSKOP", ["Bakteri", "Hücre", "Büyütmek", "Laboratuvar", "Lam"]],
+  ["Bilim", "VOLKAN", ["Lav", "Patlama", "Dağ", "Magma", "Kül"]],
+  ["Bilim", "DEPREM", ["Sarsıntı", "Fay", "Richter", "Çök-kapan", "Bina"]],
+  ["Bilim", "MIKNATIS", ["Çekmek", "Demir", "Kutup", "İtmek", "Metal"]],
+  ["Bilim", "ELEKTRİK", ["Priz", "Kablo", "Akım", "Fatura", "Kesinti"]],
+  ["Bilim", "PUSULA", ["Kuzey", "Yön", "İğne", "Harita", "Doğu"]],
+  ["Bilim", "GÖKKUŞAĞI", ["Yağmur", "Güneş", "Renk", "Gökyüzü", "Yedi"]],
+  ["Bilim", "FOSİL", ["Dinozor", "Taş", "Kazı", "Eski", "Müze"]],
+  ["Bilim", "GRAVİTY", ["Yerçekimi", "Newton", "Elma", "Düşmek", "Uzay"]],
+  ["Coğrafya", "ANKARA", ["Başkent", "Anıtkabir", "Meclis", "Kızılay", "Ayaz"]],
+  ["Coğrafya", "İZMİR", ["Saat Kulesi", "Kordon", "Ege", "Boyoz", "Vapur"]],
+  ["Coğrafya", "ANTALYA", ["Tatil", "Plaj", "Otel", "Sıcak", "Düden"]],
+  ["Coğrafya", "KAPADOKYA", ["Balon", "Peri bacası", "Nevşehir", "Mağara", "Turist"]],
+  ["Coğrafya", "PARİS", ["Eyfel", "Fransa", "Louvre", "Kruvasan", "Sen Nehri"]],
+  ["Coğrafya", "ROMA", ["Kolezyum", "İtalya", "Pizza", "Aşk Çeşmesi", "Vatikan"]],
+  ["Coğrafya", "MISIR", ["Piramit", "Nil", "Firavun", "Çöl", "Sfenks"]],
+  ["Coğrafya", "JAPONYA", ["Tokyo", "Suşi", "Samuray", "Sakura", "Anime"]],
+  ["Coğrafya", "AMAZON", ["Orman", "Nehir", "Brezilya", "Yağmur", "Doğa"]],
+  ["Coğrafya", "ÇÖL", ["Kum", "Deve", "Sıcak", "Vaha", "Kaktüs"]],
+  ["Ev", "BUZDOLABI", ["Soğuk", "Mutfak", "Buz", "Yiyecek", "Kapak"]],
+  ["Ev", "FIRIN", ["Pişirmek", "Sıcak", "Kek", "Tepsi", "Mutfak"]],
+  ["Ev", "ÜTÜ", ["Kırışık", "Buhar", "Gömlek", "Sıcak", "Masa"]],
+  ["Ev", "HALI", ["Zemin", "Desen", "Süpürge", "Dokuma", "Oda"]],
+  ["Ev", "YASTIK", ["Uyku", "Yatak", "Kılıf", "Baş", "Yumuşak"]],
+  ["Ev", "PERDE", ["Pencere", "Güneşlik", "Tül", "Kapatmak", "Oda"]],
+  ["Ev", "ANAHTAR", ["Kapı", "Kilit", "Çilingir", "Açmak", "Demir"]],
+  ["Ev", "MERDİVEN", ["Basamak", "Kat", "Çıkmak", "İnmek", "Asansör"]],
+  ["Ev", "ASANSÖR", ["Kat", "Düğme", "Bina", "Çıkmak", "Halat"]],
+  ["Ev", "SÜPÜRGE", ["Toz", "Elektrikli", "Temizlik", "Halı", "Hortum"]],
+  ["Yaşam", "GÖZLÜK", ["Görmek", "Çerçeve", "Cam", "Miyop", "Güneş"]],
+  ["Yaşam", "CÜZDAN", ["Para", "Kart", "Cep", "Kimlik", "Deri"]],
+  ["Yaşam", "BAVUL", ["Tatil", "Eşya", "Tekerlek", "Kıyafet", "Seyahat"]],
+  ["Yaşam", "TAKVİM", ["Gün", "Ay", "Yıl", "Tarih", "Duvar"]],
+  ["Yaşam", "MUM", ["Ateş", "Doğum günü", "Işık", "Erimek", "Fitil"]],
+  ["Yaşam", "PARFÜM", ["Koku", "Şişe", "Sıkmak", "Çiçek", "Esans"]],
+  ["Yaşam", "ŞOFBEN", ["Sıcak su", "Banyo", "Duş", "Doğalgaz", "Elektrik"]],
+  ["Yaşam", "ASMA KİLİT", ["Demir", "Anahtar", "Güvenlik", "Kapı", "Zincir"]],
+  ["Sinema", "DİZİ", ["Bölüm", "Sezon", "Oyuncu", "Netflix", "İzlemek"]],
+  ["Sinema", "TİYATRO", ["Sahne", "Perde", "Alkış", "Oyuncu", "Bilet"]]
+].map(([cat, word, banned]) => ({ cat, word, banned }));
+
+const CHAOS_RULES = [
+  "Kaos: Sadece fısıldayarak anlat!",
+  "Kaos: Ellerini arkanda birleştir!",
+  "Kaos: Her cümleye 'Aslında...' ile başla!",
+  "Kaos: Göz teması kurmadan anlat!"
 ];
-const PACK_TAGS = ["TURBO", "PRO", "KLASİK", "BONUS", "LİG", "EFSANE", "SERİ", "MEGA", "GECELİK", "HIZLI", "KUPA", "ÖZEL", "ALTIN", "DERBİ", "FİNAL", "KULÜP", "VİP", "MOD", "EKRAN", "ÇİFT"];
-const DECK = [];
-for (let i = 0; i < 500; i++) {
-  const [cat, word, banned] = SEED[i % SEED.length];
-  const tag = i < SEED.length ? "" : " " + PACK_TAGS[Math.floor(i / SEED.length) % PACK_TAGS.length];
-  DECK.push({ cat, word: word + tag, banned });
-}
-const CHAOS_RULES = ["Kaos: Sadece fısıldayarak anlat!", "Kaos: Ellerini arkanda birleştir!", "Kaos: Her cümleye 'Aslında...' ile başla!", "Kaos: Göz teması kurmadan anlat!"];
 const STORAGE_KEY = "tabu_custom_cards_v1";
 const HOME_URL = "../../index.html";
 let audioCtx = null;
@@ -213,7 +286,7 @@ function loadCustomCards() { try { return JSON.parse(localStorage.getItem(STORAG
 function saveCustomCard(card) { const list = loadCustomCards(); list.push(card); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
 let selectedCat = "Tümü", chaosEnabled = true, pool = [], idx = 0, active = 0, scores = [0, 0], names = ["Mor Takım", "Neon Takım"], milestones = [new Set(), new Set()], roundSec = 60, timeLeft = 60, passMax = 3, passLeft = 3, timerId = null, chaosFired = false;
 function allCards() { return DECK.concat(loadCustomCards()); }
-function refreshMeta() { document.getElementById("deckMeta").textContent = allCards().length + " Kart · Modüler Deste"; }
+function refreshMeta() { document.getElementById("deckMeta").textContent = allCards().length + " Kart · Temiz Deste"; }
 function toast(msg) { const el = document.getElementById("bonusToast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2000); }
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function renderCats() {
